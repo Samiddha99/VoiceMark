@@ -8,5 +8,5 @@ staticfiles/
 .env
 .secret_key
 db-backup-*.sqlite3
-# db.sqlite3-*
+db.sqlite3-*
 .push_key

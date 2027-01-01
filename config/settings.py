@@ -1,6 +1,8 @@
 """Settings for the faculty self-appraisal portal. Values can be overridden in a .env file."""
 import os
 from pathlib import Path
+import mongoengine
+import django_mongodb_backend
 
 from django.core.management.utils import get_random_secret_key
 
@@ -48,6 +50,7 @@ def env_list(name, default=""):
 
 SECRET_KEY = env("SECRET_KEY")
 DEBUG = env_bool("DEBUG", True)
+DEPLOY = env_bool("DEPLOY", True)
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "127.0.0.1:8000")
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 ALLOW_REGISTRATION = env_bool("ALLOW_REGISTRATION", True)
@@ -106,17 +109,30 @@ TEMPLATES = [
     },
 ]
 
-if env("DB_ENGINE"):
+if DEPLOY:
+    DATABASE_URI = env("DATABASE_URL")
+    DATABASE_NAME = env("DATABASE_NAME")
+    DATABASE_PORT = env("DATABASE_PORT")
+    DATABASE_SCHEMA = env("DATABASE_SCHEMA")
+    DATABASE_HOST = env("DATABASE_HOST")
+    DATABASE_USERNAME = env("DATABASE_USERNAME")
+    DATABASE_PASSWORD = env("DATABASE_PASSWORD")
+
+    mongoengine.connect(db=DATABASE_NAME, host=DATABASE_HOST, username=DATABASE_USERNAME, password=DATABASE_PASSWORD)
     DATABASES = {
-        "default": {
-            "ENGINE": env("DB_ENGINE"),
-            "NAME": env("DB_NAME"),
-            "USER": env("DB_USER"),
-            "PASSWORD": env("DB_PASSWORD"),
-            "HOST": env("DB_HOST"),
-            "PORT": env("DB_PORT"),
-        }
+    "default": django_mongodb_backend.parse_uri(DATABASE_URI),
     }
+
+    # DATABASES = {
+    #     "default": {
+    #         "ENGINE": env("DB_ENGINE"),
+    #         "NAME": env("DB_NAME"),
+    #         "USER": env("DB_USER"),
+    #         "PASSWORD": env("DB_PASSWORD"),
+    #         "HOST": env("DB_HOST"),
+    #         "PORT": env("DB_PORT"),
+    #     }
+    # }
 else:
     DATABASES = {
         "default": {
