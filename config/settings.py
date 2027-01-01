@@ -7,6 +7,17 @@ from django.core.management.utils import get_random_secret_key
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+# --------------------------------------------------------------------------- #
+#  .env loading (optional dependency)
+# --------------------------------------------------------------------------- #
+try:  # pragma: no cover
+    from dotenv import load_dotenv
+
+    load_dotenv(BASE_DIR / ".env")
+except Exception:  # pragma: no cover
+    pass
+    
+
 def _load_env(path):
     if not path.exists():
         return
@@ -17,7 +28,7 @@ def _load_env(path):
             os.environ.setdefault(key.strip(), value.strip().strip("'\""))
 
 
-_load_env(BASE_DIR / ".env")
+#_load_env(BASE_DIR / ".env")
 
 
 def env(name, default=""):
@@ -33,22 +44,14 @@ def env_list(name, default=""):
     return [v.strip() for v in env(name, default).split(",") if v.strip()]
 
 
-def _secret_key():
-    """Use SECRET_KEY from the environment, or create one once and keep it beside manage.py."""
-    if env("SECRET_KEY"):
-        return env("SECRET_KEY")
-    path = BASE_DIR / ".secret_key"
-    if not path.exists():
-        path.write_text(get_random_secret_key(), encoding="utf-8")
-    return path.read_text(encoding="utf-8").strip()
 
 
-SECRET_KEY = _secret_key()
+SECRET_KEY = env("SECRET_KEY")
 DEBUG = env_bool("DEBUG", True)
-ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1,[::1]")
+ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "127.0.0.1:8000")
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 ALLOW_REGISTRATION = env_bool("ALLOW_REGISTRATION", True)
-SITE_URL = env("SITE_URL", "http://127.0.0.1:8000").rstrip("/")
+SITE_URL = env("SITE_URL", "127.0.0.1:8000").rstrip("/")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -161,7 +164,7 @@ STORAGES = {
 # Uploaded files are private: they are only served by views that check permission.
 MEDIA_ROOT = BASE_DIR / "media"
 MEDIA_URL = "admin-files/"  # links inside the Django admin panel, open to superusers only
-FONT_DIR = BASE_DIR / "assets" / "fonts"
+FONT_DIR = BASE_DIR / "assets" / "fonts" # for pdf generation
 
 # Anonymous responses are shown to the HoI and HoD only when a group has at least this many of them,
 # because one or two could be traced to a person.
