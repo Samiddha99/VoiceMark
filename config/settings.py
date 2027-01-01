@@ -123,26 +123,26 @@ if DEPLOY:
     # "default": django_mongodb_backend.parse_uri(MONGODB_DATABASE_URI),
     # }
 
-    DATABASES = {
-        "default": {
-            "ENGINE": "django_libsql",
-            "NAME": env("TURSO_DATABASE_URL"),
-            "OPTIONS": {
-                "auth_token": env("TURSO_AUTH_TOKEN"),
-            },
-        }
-    }
-
     # DATABASES = {
     #     "default": {
-    #         "ENGINE": env("DB_ENGINE"),
-    #         "NAME": env("DB_NAME"),
-    #         "USER": env("DB_USER"),
-    #         "PASSWORD": env("DB_PASSWORD"),
-    #         "HOST": env("DB_HOST"),
-    #         "PORT": env("DB_PORT"),
+    #         "ENGINE": "django_libsql",
+    #         "NAME": env("TURSO_DATABASE_URL"),
+    #         "OPTIONS": {
+    #             "auth_token": env("TURSO_AUTH_TOKEN"),
+    #         },
     #     }
     # }
+
+    DATABASES = {
+        "default": {
+            "ENGINE": "postgresql",
+            "NAME": env("PGSQL_DATABASE_NAME"),
+            "USER": env("PGSQL_DATABASE_USERNAME"),
+            "PASSWORD": env("PGSQL_DATABASE_PASSWORD"),
+            "HOST": env("PGSQL_DATABASE_HOST"),
+            "PORT": env("PGSQL_DATABASE_PORT"),
+        }
+    }
 else:
     DATABASES = {
         "default": {
