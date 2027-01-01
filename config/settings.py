@@ -110,17 +110,27 @@ TEMPLATES = [
 ]
 
 if DEPLOY:
-    DATABASE_URI = env("DATABASE_URL")
-    DATABASE_NAME = env("DATABASE_NAME")
-    DATABASE_PORT = env("DATABASE_PORT")
-    DATABASE_SCHEMA = env("DATABASE_SCHEMA")
-    DATABASE_HOST = env("DATABASE_HOST")
-    DATABASE_USERNAME = env("DATABASE_USERNAME")
-    DATABASE_PASSWORD = env("DATABASE_PASSWORD")
+    MONGODB_DATABASE_URI = env("MONGODB_DATABASE_URL")
+    MONGODB_DATABASE_NAME = env("MONGODB_DATABASE_NAME")
+    MONGODB_DATABASE_PORT = env("MONGODB_DATABASE_PORT")
+    MONGODB_DATABASE_SCHEMA = env("MONGODB_DATABASE_SCHEMA")
+    MONGODB_DATABASE_HOST = env("MONGODB_DATABASE_HOST")
+    MONGODB_DATABASE_USERNAME = env("MONGODB_DATABASE_USERNAME")
+    MONGODB_DATABASE_PASSWORD = env("MONGODB_DATABASE_PASSWORD")
 
-    mongoengine.connect(db=DATABASE_NAME, host=DATABASE_HOST, username=DATABASE_USERNAME, password=DATABASE_PASSWORD)
+    # mongoengine.connect(db=MONGODB_DATABASE_NAME, host=MONGODB_DATABASE_HOST, username=MONGODB_DATABASE_USERNAME, password=MONGODB_DATABASE_PASSWORD)
+    # DATABASES = {
+    # "default": django_mongodb_backend.parse_uri(MONGODB_DATABASE_URI),
+    # }
+
     DATABASES = {
-    "default": django_mongodb_backend.parse_uri(DATABASE_URI),
+        "default": {
+            "ENGINE": "django_libsql",
+            "NAME": env("TURSO_DATABASE_URL"),
+            "OPTIONS": {
+                "auth_token": env("TURSO_AUTH_TOKEN"),
+            },
+        }
     }
 
     # DATABASES = {

@@ -157,6 +157,15 @@ class Institute(Place):
                 kwargs["update_fields"] = {*kwargs["update_fields"], "short_name"}
         super().save(*args, **kwargs)
 
+    def departments_by_name(self):
+        """{what someone may write, in small letters: the departments it can mean}. A full name goes before a short name."""
+        departments = list(self.departments.all())
+        found = {d.name.lower(): [d] for d in departments}
+        for d in departments:
+            if d.code and d.code.lower() not in {o.name.lower() for o in departments}:
+                found.setdefault(d.code.lower(), []).append(d)
+        return found
+
     @property
     def head(self):
         """The Head of Institute in office."""

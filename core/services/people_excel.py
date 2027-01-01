@@ -16,7 +16,8 @@ STUDENTS = [
     ("full_name", "Name", True, 28, "Full name.", "Example Student"),
     ("roll_no", "University Roll No", True, 20, "Used to sign in. Must be different for every student.", "27900123001"),
     ("default_password", "Default Password", False, 18, "At least 6 characters. If empty, the password typed on the upload page is used.", "Welcome@123"),
-    ("department", "Department", True, 34, "Choose from the list.", ""),
+    ("institute", "Institute", False, 34, "Full or short name. Every row of a file is for the same institute. If empty, that institute is used.", ""),
+    ("department", "Department", True, 34, "Choose from the list, or write the full or short name.", ""),
     ("programme", "Programme", True, 40, "As it should be printed on the form.", "B.Tech in Computer Science and Engineering"),
     ("batch", "Batch", True, 12, "First and last year, like 2023-27. Feedback forms are sent by batch.", "2023-27"),
     ("section", "Section", False, 10, "Optional.", "A"),
@@ -28,7 +29,8 @@ ALUMNI = [
     ("email", "Email", False, 30, "Used to sign in. Give the email, the mobile number or both.", "alumni@mail.com"),
     ("contact_no", "Mobile Number", False, 17, "Used to sign in. Give the email, the mobile number or both.", "9876543210"),
     ("default_password", "Default Password", False, 18, "At least 6 characters. If empty, the password typed on the upload page is used.", "Welcome@123"),
-    ("department", "Department", True, 34, "Choose from the list.", ""),
+    ("institute", "Institute", False, 34, "Full or short name. Every row of a file is for the same institute. If empty, that institute is used.", ""),
+    ("department", "Department", True, 34, "Choose from the list, or write the full or short name.", ""),
     ("programme", "Programme", True, 40, "As it should be printed on the form.", "B.Tech in Computer Science and Engineering"),
     ("batch", "Session", False, 12, "Optional. First and last year, like 2018-22.", "2018-22"),
     ("passing_year", "Year of Passing", True, 13, "Four digits.", "2022"),
@@ -42,6 +44,7 @@ ALIASES = {
     "nameofstudent": "full_name", "nameofthestudent": "full_name",
     "universityrollno": "roll_no", "univrollno": "roll_no", "universityroll": "roll_no", "univroll": "roll_no", "rollno": "roll_no",
     "rollnumber": "roll_no", "roll": "roll_no", "universityrollnumber": "roll_no",
+    "institute": "institute", "institutename": "institute", "institution": "institute", "college": "institute",
     "defaultpassword": "default_password", "password": "default_password", "department": "department", "dept": "department",
     "programme": "programme", "program": "programme", "course": "programme", "batch": "batch", "session": "batch",
     "section": "section", "sec": "section",
@@ -77,13 +80,14 @@ def build_template(kind, manager, institute):
     sheet.freeze_panes = "B2"
 
     lists = book.create_sheet("Lists")
-    lists.append(["Departments", "Present status"])
-    style_header(lists, 1, 2)
+    lists.append(["Departments", "Present status", "Institute"])
+    style_header(lists, 1, 3)
+    put(lists.cell(2, 3), institute.name)
     for i, name in enumerate(departments, 2):
         put(lists.cell(i, 1), name)
     for i, name in enumerate(User.Present.values, 2):
         lists.cell(i, 2, name)
-    lists.column_dimensions["A"].width, lists.column_dimensions["B"].width = 42, 20
+    lists.column_dimensions["A"].width, lists.column_dimensions["B"].width, lists.column_dimensions["C"].width = 42, 20, 42
 
     def choose(key, column, count):
         if key in keys and count:
@@ -91,6 +95,7 @@ def build_template(kind, manager, institute):
             sheet.add_data_validation(rule)
             letter = get_column_letter(keys.index(key) + 1)
             rule.add(f"{letter}2:{letter}501")
+    choose("institute", "C", 1)
     choose("department", "A", len(departments))
     choose("present_status", "B", len(User.Present.values))
 
@@ -98,7 +103,7 @@ def build_template(kind, manager, institute):
     guide.append(["Column", "Needed", "What to write", "Example"])
     style_header(guide, 1, 4)
     for key, heading, required, _, note, example in columns:
-        guide.append([heading, "Yes" if required else "Optional", note, (departments[0] if departments else "") if key == "department" else example])
+        guide.append([heading, "Yes" if required else "Optional", note, {"institute": institute.name, "department": departments[0] if departments else ""}.get(key, example)])
     for note in ("", f"Fill in the {spec['sheet']} sheet only, one person per row, starting from row 2.",
                  "Do not change the headings in row 1.", f"One file can hold up to {MAX_ROWS} people."):
         guide.append([note])
@@ -113,14 +118,20 @@ def _batch(text):
     return f"{match[1]}-{match[2]}" if match else text
 
 
-def _form_data(row, person, manager, departments, fallback):
+def _form_data(row, person, manager, institute, departments, fallback):
     data = {key: _as_text(value) for key, value in row.items()}
     problems = []
-    name = data.get("department", "")
+    written = " ".join(data.pop("institute", "").split())
+    if written and written.lower() not in (institute.name.lower(), institute.short_name.lower()):
+        problems.append(f"Institute: this upload is for {institute.name} only, not “{written}”.")
+    name = " ".join(data.get("department", "").split())
     if not name and manager.is_hod:
         name = manager.department.name
-    department = departments.get(name.lower())
-    if name and department is None:
+    same = departments.get(name.lower(), [])
+    department = same[0] if len(same) == 1 else None
+    if len(same) > 1:
+        problems.append(f"Department: “{name}” is the short name of {len(same)} departments. Write the full name.")
+    elif name and department is None:
         problems.append(f"Department: “{name}” is not a department of the institute." if not manager.is_hod
                         else f"Department: you can add people of {manager.department.name} only.")
     data["department"] = department.pk if department else ""
@@ -147,8 +158,9 @@ def run_import(kind, manager, upload, update_existing=False, commit=False, fallb
     by_roll = {p.roll_no.upper(): p for p in people if p.roll_no}
     by_email = {p.email: p for p in people if p.email}
     by_mobile = {p.contact_no: p for p in people if p.contact_no}
-    departments = {d.name.lower(): d for d in institute.departments.all() if not manager.is_hod or d.pk == manager.department_id}
-    departments.update({d.code.lower(): d for d in list(departments.values()) if d.code and d.code.lower() not in departments})
+    departments = institute.departments_by_name()
+    if manager.is_hod:
+        departments = {name: [d for d in same if d.pk == manager.department_id] for name, same in departments.items()}
     seen, report, to_create, to_update = {}, [], [], []
 
     for number, row in rows:
@@ -159,7 +171,7 @@ def run_import(kind, manager, upload, update_existing=False, commit=False, fallb
             person = by_roll.get(roll)
         else:
             person = (by_email.get(email) if email else None) or (by_mobile.get(mobile) if mobile else None)
-        data, problems = _form_data(row, person, manager, departments, fallback)
+        data, problems = _form_data(row, person, manager, institute, departments, fallback)
         line = {"row": number, "name": data.get("full_name", ""), "email": email or mobile, "code": roll, "department": _as_text(row.get("department"))}
         for text, value in (("University Roll No", roll), ("Email", email)) + ((("Mobile Number", mobile),) if kind == "alumni" else ()):
             if value and (text, value) in seen:
@@ -206,7 +218,8 @@ def export(kind, people):
     style_header(sheet, 1, len(headings))
     for r, person in enumerate(people, 2):
         for c, (key, *_rest) in enumerate(columns, 1):
-            value = person.department.name if key == "department" and person.department else getattr(person, key)
+            value = getattr(person, key)
+            value = value.name if key in ("institute", "department") and value else value
             put(sheet.cell(r, c), value)
         sheet.cell(r, len(headings), "Active" if person.is_active else "Deactivated")
     for i, column in enumerate(columns, 1):

@@ -416,7 +416,10 @@ class FacultyForm(StyledMixin, forms.ModelForm):
             self.add_error("department", f"Choose a department of {self.institute.name}.")
         elif name:
             data["new_department"] = name
-            data["department"] = self.institute.departments.filter(name__iexact=name).first()
+            same = self.institute.departments_by_name().get(name.lower(), [])  # the short name of a department means that department
+            data["department"] = same[0] if same else None
+            if len(same) > 1:
+                self.add_error("new_department", f"“{name}” is the short name of {len(same)} departments. Write the full name.")
         elif not data.get("department") and "department" not in self.errors and not self.instance.is_hoi:
             self.add_error("department", "Choose a department, or add a new one.")
         return data

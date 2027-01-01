@@ -134,6 +134,8 @@ All faculty read the results of every course exit and program exit form of the i
 
 The page of a faculty member shows how the students rated the teaching: all courses of the teaching feedback together, by section, question and year, with a PDF. The offices above see it, and the faculty member sees the own one after the last date of a form and from three answers on. Colleagues never see it.
 
+In the Excel files, institutes and departments can be written by their full or short name. A row for another institute, or an HoD's row for another department, is refused, and the good rows can still be added. Only the faculty upload of the administrator and the Head of Institute adds departments that do not exist yet, and it names them before saving.
+
 When a batch passes out, open **Alumni**, choose **Mark students as alumni**, pick the batch and tick the students, one by one or all. They need an email or a mobile number of their own, which can be written in the same list.
 
 A form that already has responses is hidden when removed and can be restored. A student or alumni who has answered is deactivated instead of deleted.

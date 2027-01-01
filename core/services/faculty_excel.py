@@ -21,8 +21,8 @@ MAX_ROWS = 1000
 
 # (key, heading, required, width, note)
 COLUMNS = [
-    ("institute", "Institute", True, 40, "Choose from the list. Its departments then appear in the next column."),
-    ("department", "Department", True, 38, "Choose from the list, or type a new department. New ones are created in the institute of the same row."),
+    ("institute", "Institute", True, 40, "Choose from the list, or write the full or short name. Its departments then appear in the next column."),
+    ("department", "Department", True, 38, "Choose from the list, or write the full or short name. Any other name is added as a new department of the institute of the same row."),
     ("full_name", "Name", True, 28, "Full name with title, as it should appear on the form."),
     ("email", "Email", True, 32, "Used to sign in. Must be different for every person."),
     ("default_password", "Default Password", True, 18, "At least 6 characters. Changed by the person at first sign-in."),
@@ -250,7 +250,8 @@ def run_import(institutes, upload, update_existing=False, commit=False, by=None)
     rows = read_rows(upload, columns=[c for c in COLUMNS if not (only and c[0] == "institute" or department_only and c[0] == "department")])
     named = {_as_text(text).lower(): i for i in institutes for text in (i.short_name, i.name)}
     existing = {u.email: u for u in User.objects.filter(institute__in=institutes, role=User.Role.EMPLOYEE).select_related("institute")}
-    known_departments = {(i.pk, d.name.lower()) for i in institutes for d in i.departments.all()}
+    by_name = {i.pk: i.departments_by_name() for i in institutes}
+    known_departments = {(i.pk, name) for i in institutes for name in by_name[i.pk]}
     seen_emails, seen_codes, new_departments = {}, {}, []
     report, to_create, to_update = [], [], []
 
@@ -278,6 +279,10 @@ def run_import(institutes, upload, update_existing=False, commit=False, by=None)
             report.append({**line, "status": "error", "errors": problems})
             continue
 
+        data["new_department"] = " ".join(data["new_department"].split())
+        same = by_name[institute.pk].get(data["new_department"].lower(), [])
+        if len(same) == 1:
+            data["new_department"] = line["department"] = same[0].name
         if department_only:
             own = {"", department_only.name.lower(), department_only.code.lower()}
             if data.pop("new_department").lower() not in own:

@@ -177,7 +177,8 @@ class HomeTests(Base):
 class PeopleTests(Base):
     def sheet(self, kind, *rows, headings=None):
         book = Workbook()
-        book.active.append(headings or [c[1] for c in people_excel.KINDS[kind]["columns"]])
+        # without the Institute column, like the files made before it was added
+        book.active.append(headings or [c[1] for c in people_excel.KINDS[kind]["columns"] if c[0] != "institute"])
         for row in rows:
             book.active.append(row)
         buffer = io.BytesIO()
@@ -268,6 +269,32 @@ class PeopleTests(Base):
         one, two = User.objects.get(roll_no="27900123060"), User.objects.get(roll_no="27900123061")
         self.assertEqual((one.batch, one.section, one.department), ("2023-27", "A", self.cse))
         self.assertTrue(one.check_password("Class-pass") and two.check_password("Own-pass"))
+
+    def test_excel_names_the_institute_and_department(self):
+        """Full or short names, and nobody reaches another institute or department by writing it in the file."""
+        two = Institute.objects.create(name="Second College", short_name="SEC", organization=self.group, address="A", city="B", state="C", pincode="700001", phone="9876543210")
+        Department.objects.create(institute=two, name="Nursing", code="NUR")
+        own, full = self.org.short_name, self.org.name
+        cases = [  # institute, department, allowed for the HoI, allowed for the HoD
+            (own, self.cse.code, True, True), (full.upper(), f" {self.cse.name.lower()} ", True, True), (None, self.cse.code, True, True),
+            ("SEC", self.cse.code, False, False), ("Second College", "Nursing", False, False), ("Unknown", self.cse.code, False, False),
+            (own, "Nursing", False, False), (own, self.ece.name, True, False)]
+        for kind, headings in (("students", ["Institute", "Department", "Name", "University Roll No", "Default Password", "Programme", "Batch"]),
+                               ("alumni", ["Institute", "Department", "Name", "Email", "Default Password", "Programme", "Year of Passing"])):
+            for user, allowed in ((self.hoi, 2), (self.hod, 3)):
+                rows = [[c[0], c[1], f"P{n}", f"p{n}@x.edu" if kind == "alumni" else f"55{n}", "Welcome1", "B.Tech", "2022" if kind == "alumni" else "2023-27"] for n, c in enumerate(cases)]
+                self.as_(user)
+                result = self.upload(kind, self.sheet(kind, *rows, headings=headings))
+                self.assertEqual([r["status"] == "new" for r in result["rows"]], [c[allowed] for c in cases], (kind, user, result["rows"]))
+                self.assertIn("only, not “SEC”", result["rows"][3]["errors"][0])
+        self.upload("students", self.sheet("students", ["SEC", "Nursing", "Away", "991", "Welcome1", "B.Tech", "2023-27"], headings=[
+            "Institute", "Department", "Name", "University Roll No", "Default Password", "Programme", "Batch"]), save="1")
+        self.assertFalse(User.objects.filter(full_name="Away").exists())
+
+    def test_a_short_name_of_two_departments_is_refused(self):
+        Department.objects.create(institute=self.org, name="Control Systems", code=self.cse.code)
+        result = self.as_(self.hoi) and self.upload("students", self.sheet("students", ["A", "551", "Welcome1", self.cse.code, "B.Tech", "2023-27", None, None, None]))
+        self.assertIn("short name of 2 departments", result["rows"][0]["errors"][0])
 
     def test_alumni_excel_needs_email_or_mobile(self):
         self.as_(self.hoi)
@@ -1285,6 +1312,19 @@ class FacultyByHeadsTests(Base):
         buffer = io.BytesIO()
         book.save(buffer)
         return self.client.post(reverse("faculty_import_check"), {"file": SimpleUploadedFile("f.xlsx", buffer.getvalue()), **data}).json()
+
+    def test_a_short_name_makes_no_second_department(self):
+        self.ece.code = "ECE"
+        self.ece.save()
+        before = self.org.departments.count()
+        base = ["Welcome1", "01-07-2020", "Lecturer", "9876500001", "01-01-1990", "M.Tech", None]
+        rows = [[self.org.short_name, dept, f"F{n}", f"f{n}@one.edu", base[0], f"Y{n}", *base[1:]] for n, dept in enumerate(("ece", "Electronics", "ECE"))]
+        result = self.as_(self.hoi) and self.upload(*rows, save="1")
+        self.assertEqual((result["counts"]["new"], result["new_departments"]), (3, []), result)
+        self.client.post(reverse("faculty_add"), self.new(department="", new_department="ece"))
+        self.assertEqual((self.org.departments.count(), self.ece.members.filter(role="employee", added_by=self.hoi).count()), (before, 4))
+        result = self.upload([self.org.short_name, "Physics", "G", "g@one.edu", "Welcome1", "G1", *base[1:]], ["Elsewhere", "ECE", "H", "h@one.edu", "Welcome1", "H1", *base[1:]])
+        self.assertEqual((result["new_departments"], [r["status"] for r in result["rows"]]), (["Physics"], ["new", "error"]))
 
     def test_excel(self):
         def row(name, department, code, email=None):
