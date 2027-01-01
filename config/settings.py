@@ -1,8 +1,8 @@
 """Settings for the faculty self-appraisal portal. Values can be overridden in a .env file."""
 import os
 from pathlib import Path
-import mongoengine
-import django_mongodb_backend
+# import mongoengine
+# import django_mongodb_backend
 
 from django.core.management.utils import get_random_secret_key
 

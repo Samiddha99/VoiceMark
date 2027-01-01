@@ -1,6 +1,6 @@
 Django>=5.2,<6.0
-django-mongodb-backend>=6.1.0
-mongoengine>=0.29.3
+# django-mongodb-backend>=6.1.0
+# mongoengine>=0.29.3
 openpyxl>=3.1
 python-dotenv>=1.2.5
 reportlab>=4.4
