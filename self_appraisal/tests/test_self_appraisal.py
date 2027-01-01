@@ -659,11 +659,15 @@ class DjangoAdminTests(Base):
         url = reverse("admin:self_appraisal_appraisalcycle_change", args=[self.cycle.pk])
         data = {"organization": self.group.pk, "institutes": [self.org.pk], "academic_year": "2026-27", "title": "New title", "status": "published", "opens_on": self.cycle.opens_on,
                 "closes_on": self.cycle.closes_on, "schema": json.dumps(self.cycle.schema), "stages": json.dumps(self.cycle.stages)}
+
+        def dates(*names):  # every date has a box for the day and one for the time
+            return {f"{n}_{i}": part for n in names for i, part in enumerate(("2026-12-01", "10:00:00"))}
+        data.update(dates("created_at", "updated_at"))
         self.assertContains(self.client.post(url, {**data, "schema": '{"sections": []}'}), "at least one section")
         self.assertRedirects(self.client.post(url, data), reverse("admin:self_appraisal_appraisalcycle_changelist"))
         before = form.answers
         empty = {f"{p}-{k}": 0 for p in ("reviews", "attachments") for k in ("TOTAL_FORMS", "INITIAL_FORMS")}
-        self.client.post(reverse("admin:self_appraisal_submission_change", args=[form.pk]), {"status": "completed", "return_reason": "", "answers": "{}", **empty})
+        self.client.post(reverse("admin:self_appraisal_submission_change", args=[form.pk]), {"status": "completed", "return_reason": "", "answers": "{}", **dates("created_at", "saved_at", "submitted_at"), **empty})
         form.refresh_from_db()
         self.assertEqual((form.status, form.answers), ("completed", before))
         self.assertIsNotNone(form.completed_at)

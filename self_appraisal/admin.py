@@ -5,7 +5,7 @@ from django.utils import timezone
 from django.utils.html import format_html, format_html_join
 
 from core import schema as sc
-from core.admin import ReadOnlyAdmin
+from core.admin import EditableDates, ReadOnlyAdmin
 from self_appraisal import sample_form
 from self_appraisal.models import AppraisalCycle, Attachment, Review, Submission
 
@@ -35,13 +35,13 @@ class CycleAdminForm(forms.ModelForm):
 
 
 @admin.register(AppraisalCycle)
-class CycleAdmin(admin.ModelAdmin):
+class CycleAdmin(EditableDates, admin.ModelAdmin):
     form = CycleAdminForm
     filter_horizontal = ["institutes"]
     list_display = ["academic_year", "title", "organization", "institutes_text", "status", "opens_on", "closes_on"]
     list_filter = ["status", "organization", "academic_year"]
     search_fields = ["academic_year", "title"]
-    readonly_fields = ["questions", "created_by", "created_at", "updated_at", "published_at"]
+    readonly_fields = ["questions", "created_by"]
     fieldsets = [
         (None, {"fields": ["organization", "institutes", "academic_year", "title", "instructions"]}),
         ("Dates and rules", {"fields": ["status", "opens_on", "closes_on", "allow_late", "share_remarks"],
@@ -86,7 +86,7 @@ class AttachmentInline(admin.TabularInline):
 
 
 @admin.register(Submission)
-class SubmissionAdmin(admin.ModelAdmin):
+class SubmissionAdmin(EditableDates, admin.ModelAdmin):
     """Answers belong to the person who gave them: they can be read here, not rewritten."""
 
     list_display = ["user", "cycle", "status", "completion", "is_late", "submitted_at"]
@@ -95,8 +95,7 @@ class SubmissionAdmin(admin.ModelAdmin):
     search_fields = ["user__full_name", "user__email", "user__employee_code"]
     date_hierarchy = "submitted_at"
     inlines = [ReviewInline, AttachmentInline]
-    readonly_fields = ["cycle", "user", "completion", "revision", "created_at", "saved_at", "submitted_at", "returned_at",
-                       "completed_at", "submitted_details", "submitted_answers"]
+    readonly_fields = ["cycle", "user", "completion", "revision", "submitted_details", "submitted_answers"]
     fieldsets = [
         (None, {"fields": ["user", "cycle", "status", "is_late", "return_reason"],
                 "description": "Changing the status here does not notify anyone. Return or complete a form from the portal."}),
@@ -139,12 +138,12 @@ class SubmissionAdmin(admin.ModelAdmin):
 
 
 @admin.register(Review)
-class ReviewAdmin(admin.ModelAdmin):
+class ReviewAdmin(EditableDates, admin.ModelAdmin):
     list_display = ["submission", "stage", "signed_name", "signed_on", "on_behalf"]
     list_filter = ["stage", "submission__cycle__academic_year", "submission__cycle__organization"]
     search_fields = ["submission__user__full_name", "signed_name", "remark"]
     autocomplete_fields = ["submission"]
-    readonly_fields = ["recorded_by", "updated_at"]
+    readonly_fields = ["recorded_by"]
 
     def save_model(self, request, obj, form, change):
         obj.recorded_by = obj.recorded_by or request.user

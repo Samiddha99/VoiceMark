@@ -4,7 +4,7 @@ from django.contrib import admin
 from django.utils.html import format_html_join
 
 from core import schema as sc
-from core.admin import ReadOnlyAdmin
+from core.admin import EditableDates, ReadOnlyAdmin
 
 
 def register_feedback(models):
@@ -22,12 +22,12 @@ def register_feedback(models):
         autocomplete_fields = ["faculty"]
 
     @admin.register(models.FeedbackForm)
-    class FeedbackFormAdmin(admin.ModelAdmin):
+    class FeedbackFormAdmin(EditableDates, admin.ModelAdmin):
         form = FormChecks
         list_display = ["title", "academic_year", "audience_text", "institute", "status", "opens_on", "closes_on", "created_by"]
         list_filter = ["status", "academic_year", "department", "institute"]
         search_fields = ["title", "academic_year"]
-        readonly_fields = ["created_by", "updated_by", "created_at", "updated_at", "published_at"]
+        readonly_fields = ["created_by", "updated_by"]
         inlines = [CourseInline] if hasattr(models, "TaughtCourse") else []
 
         def has_add_permission(self, request):

@@ -148,7 +148,7 @@ When a form opens, a window asks whether to submit anonymously or with the name.
 
 ## Django admin panel
 
-The panel at `/admin/` shows every table of the database, across all organisations. Only superusers can open it.
+The panel at `/admin/` shows every table of the database, across all organisations. Only superusers can open it. Dates the portal fills in by itself, such as **Created at** and **Updated at**, can be corrected there, and the **History** of the record keeps the old and the new value. The activity log, grievances, feedback responses, and uploaded files can only be read.
 
 1. Register your organisation in the portal first.
 2. Run `python manage.py make_superuser you@college.edu` with the email of the administrator or Head of Institute. Add `--remove` to take the right away.
