@@ -1,0 +1,5 @@
+{% load humanize %}{% if items %}<ul class="proof">{% for f in items %}{% url 'grievance:file' f.pk as link %}<li class="proof-{{ f.kind }}">
+{% if f.kind == "image" %}<a href="{{ link }}{% if token %}?t={{ token|urlencode }}{% endif %}" target="_blank" rel="noopener"><img src="{{ link }}{% if token %}?t={{ token|urlencode }}{% endif %}" alt="{{ f.name }}" loading="lazy"></a>
+{% elif f.kind == "video" %}<video controls preload="metadata" src="{{ link }}{% if token %}?t={{ token|urlencode }}{% endif %}"></video>
+{% elif f.kind == "audio" %}<audio controls preload="metadata" src="{{ link }}{% if token %}?t={{ token|urlencode }}{% endif %}"></audio>{% endif %}
+<a class="proof-name" href="{{ link }}{% if token %}?t={{ token|urlencode }}{% endif %}" target="_blank" rel="noopener"><i class="fa-solid fa-{{ f.icon }}" aria-hidden="true"></i>{{ f.name }}</a> <small class="soft">{{ f.size|filesizeformat }}</small></li>{% endfor %}</ul>{% endif %}

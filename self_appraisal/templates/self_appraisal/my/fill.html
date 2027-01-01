@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load portal static %}
+{% block title %}Self-appraisal {{ cycle.academic_year }}{% endblock %}
+{% block content %}<div data-no-tour hidden></div>
+<a class="back" href="{% url 'my_forms' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> My appraisals</a>
+<div class="page-head"><div><h1>Self-appraisal {{ cycle.academic_year }}</h1><p>Last date {{ cycle.closes_on|date:"d M Y" }}. Your answers are saved as you type, so you can stop and continue later.</p></div></div>
+{% if submission.status == "returned" %}<div class="notice notice-warning"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i><div><strong>Returned for correction</strong><div class="pre">{{ submission.return_reason }}</div></div></div>
+{% elif cycle.is_past_last_date %}<div class="notice notice-warning"><i class="fa-solid fa-clock" aria-hidden="true"></i><div>The last date has passed. You can still submit, and the form is marked as late.</div></div>{% endif %}
+<noscript><div class="notice notice-error"><div>Turn on JavaScript in your browser to fill in this form.</div></div></noscript>
+<div class="with-nav">
+  <aside class="sheet section-nav" aria-label="Sections of the form">
+    <div class="savebar"><div class="d-flex justify-content-between mb-1"><strong class="num" id="percent">0% answered</strong></div><div class="meter mb-2"><i class="m-completed" id="percent-bar" style="width:0"></i></div>
+      <div class="state" id="save-state" role="status">{% if submission %}Saved {{ submission.saved_at|date:"d M, h:i A" }}{% else %}Not started{% endif %}</div>
+      <div class="d-flex gap-2 mt-2"><button type="button" class="btn btn-primary btn-sm flex-grow-1" id="review">Submit form</button><button type="button" class="btn btn-line btn-sm" id="save-now">Save</button></div></div>
+    <div class="links py-2" id="section-links"></div>
+  </aside>
+  <div class="sheet fill">
+    <div class="form-heading"><h2>{{ org.name }}</h2><p class="fw-semibold">{{ cycle.title }}</p><p>For the academic year {{ cycle.academic_year }}</p>{% if cycle.instructions %}<p class="pre measure mx-auto mt-3 text-start">{{ cycle.instructions }}</p>{% endif %}</div>
+    {% include "partials/form_profile.html" %}
+    <div class="px-4 py-2 border-bottom soft small">Your details come from the institute's record. <a href="{% url 'profile' %}">Check them</a> before submitting.</div>
+    <form id="form" novalidate></form>
+  </div>
+</div>
+<div class="modal fade" id="submit" tabindex="-1" aria-labelledby="submit-title" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+  <div class="modal-header"><h2 id="submit-title">Submit your self-appraisal</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body"><p id="submit-summary"></p><div class="form-check"><input class="form-check-input" type="checkbox" id="declaration"><label class="form-check-label" for="declaration">I declare that the information in this form is true and complete to the best of my knowledge.</label></div><div class="notice notice-error mt-3 mb-0" id="submit-problem" role="alert" hidden><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><div></div></div></div>
+  <div class="modal-footer"><button type="button" class="btn btn-line" data-bs-dismiss="modal">Keep editing</button><button type="button" class="btn btn-primary" id="submit-now" disabled>Submit form</button></div></div></div></div>
+{{ data|json_script:"form-data" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/form-fields.js' %}"></script><script src="{% static 'js/fill.js' %}"></script>{% endblock %}

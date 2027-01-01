@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Open an anonymous answer{% endblock %}
+{% block content %}
+<a class="back" href="{% url ns|add:':home' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ feature.name }}</a>
+<section class="sheet" style="max-width:620px"><div class="sheet-head"><h2>Open an anonymous answer</h2></div><form method="post" class="sheet-body">{% csrf_token %}
+<label class="form-label" for="code">Receipt code</label><input class="form-control form-control-lg{% if wrong %} is-invalid{% endif %}" id="code" name="code" value="{{ code }}" placeholder="ABCD-EFGH-JKLM" autocomplete="off" autocapitalize="characters" maxlength="20" required autofocus>
+{% if wrong %}<div class="invalid-feedback d-block">No answer here has this code. Check each letter, and that you are in the right kind of feedback.</div>{% endif %}
+<div class="form-text">You got it when you submitted. The institute does not have it, so a lost code cannot be found again.</div><button class="btn btn-primary mt-3">Open my answers</button></form></section>
+{% endblock %}

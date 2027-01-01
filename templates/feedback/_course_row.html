@@ -1,0 +1,6 @@
+<div class="course-row"{% if c.DELETE.value %} hidden{% endif %}>{{ c.id }}
+  <div><label class="form-label" for="{{ c.name.id_for_label }}">Course name</label>{{ c.name }}{% for e in c.name.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}</div>
+  <div><label class="form-label" for="{{ c.code.id_for_label }}">Course code</label>{{ c.code }}</div>
+  <div><label class="form-label" for="{{ c.faculty.id_for_label }}">Faculty</label>{{ c.faculty }}{% for e in c.faculty.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}</div>
+  <div class="pt-md-4 mt-md-2"><div class="form-check text-nowrap">{{ c.optional }}<label class="form-check-label" for="{{ c.optional.id_for_label }}">Elective</label></div></div>
+  <div class="pt-md-4 mt-md-1"><button type="button" class="btn btn-line icon-only" data-remove-course aria-label="Remove course" title="Remove course"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button><span hidden>{{ c.DELETE }}</span></div></div>

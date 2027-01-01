@@ -1,0 +1,12 @@
+{% extends user.is_authenticated|yesno:"base.html,front.html" %}
+{% block title %}Track a grievance{% endblock %}
+{% block content %}
+{% if user.is_authenticated %}<a class="back" href="{% url 'grievance:home' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Grievances</a>{% endif %}
+<section class="sheet" style="max-width:620px"><div class="sheet-head"><h2>Track an anonymous grievance</h2></div><form method="post" class="sheet-body">{% csrf_token %}
+{% if wrong %}<div class="notice notice-error"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><div>No anonymous grievance has this reference ID with this code. Check each letter.</div></div>{% endif %}
+<label class="form-label" for="reference">Reference ID</label><input class="form-control mb-3" id="reference" name="reference" value="{{ reference }}" placeholder="GRV-DIATM-2027-0001" autocomplete="off" autocapitalize="characters" maxlength="40" required autofocus>
+<label class="form-label" for="code">Secret code</label><input class="form-control" id="code" name="code" value="{{ code }}" placeholder="ABCD-EFGH-JKLM" autocomplete="off" autocapitalize="characters" maxlength="20" required>
+<div class="form-text">You got both when you submitted. Nobody at the institute has the code, so a lost one cannot be found again.</div>
+<button class="btn btn-primary mt-3">Show the timeline</button></form></section>
+<p class="soft">Did you give your name? Then <a href="{% url 'grievance:home' %}">{% if user.is_authenticated %}open your grievances{% else %}sign in{% endif %}</a>. No code is needed.</p>
+{% endblock %}

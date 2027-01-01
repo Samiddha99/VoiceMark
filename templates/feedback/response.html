@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load portal %}
+{% block title %}Response{% endblock %}
+{% block content %}
+<a class="back" href="{% if own %}{% url ns|add:':home' %}{% else %}{% url ns|add:':results' object.pk %}#responses{% endif %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {% if own %}{{ feature.name }}{% else %}Results{% endif %}</a>
+<div class="page-head"><div><h1>{% if own %}Your answers{% else %}{{ response.who }}{% endif %}</h1><p>{{ object.title }}, {{ object.academic_year }}. Submitted on {{ response.when }}{% if response.is_anonymous %}, anonymously{% endif %}.</p></div>
+<div class="actions">{% if can_change %}<a class="btn btn-line" href="{% url ns|add:':fill' object.pk response.target %}"><i class="fa-solid fa-pen" aria-hidden="true"></i>Change answers</a>{% endif %}
+{% if code %}<form method="post" action="{% url ns|add:':receipt' %}">{% csrf_token %}<input type="hidden" name="code" value="{{ code }}"><button class="btn btn-primary" name="pdf" value="1"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i>Download PDF</button></form>
+{% else %}<a class="btn btn-primary" href="{% if own %}{% url ns|add:':mine_pdf' response.pk %}{% else %}{% url ns|add:':response_pdf' object.pk response.pk %}{% endif %}"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i>Download PDF</a>{% endif %}</div></div>
+{% if site.part_b %}<section class="sheet printed"><div class="paper-head">{% include "feedback/_paper_head.html" %}</div><h2 class="paper-title">{{ object.title }}</h2>{% include "feedback/_paper_parts.html" %}{% include "feedback/_paper_answers.html" %}</section>
+{% else %}<section class="sheet"><div class="form-heading"><h2>{{ object.institute.name }}</h2><p class="fw-semibold">{{ object.title }}</p><p>For the academic year {{ object.academic_year }}</p></div>
+<div class="form-profile"><dl class="details">{% for label, value in details %}{% if value %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endif %}{% endfor %}{% for label, value in person %}{% if value %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endif %}{% endfor %}{% if response.is_anonymous %}<div><dt>Given by</dt><dd>Anonymous{% if response.department and not object.department_id %}, {{ response.department }}{% endif %}</dd></div>{% elif response.hidden %}<div><dt>Given by</dt><dd>Name hidden, because this is about your own course</dd></div>{% endif %}</dl></div>
+{% include "partials/answers.html" %}</section>{% endif %}
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load portal %}
+{% block title %}{% if person %}Edit {{ person.full_name }}{% else %}Add faculty{% endif %}{% endblock %}
+{% block content %}
+<a class="back" href="{% if person %}{% url 'faculty_detail' person.pk %}{% else %}{% url 'faculty' %}{% endif %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {% if person %}{{ person.full_name }}{% else %}Faculty{% endif %}</a>
+<div class="page-head"><h1>{% if person %}Edit details{% else %}Add faculty{% endif %}</h1>{% if not person %}<div class="actions"><a class="btn btn-line" href="{% url 'faculty_import' %}"><i class="fa-solid fa-file-excel" aria-hidden="true"></i>Upload Excel instead</a></div>{% endif %}</div>
+<form method="post" novalidate>{% csrf_token %}
+  {% for e in form.non_field_errors %}<div class="notice notice-error"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><div>{{ e }}</div></div>{% endfor %}
+  <section class="sheet"><div class="sheet-head"><h2>Institute and department</h2></div><div class="sheet-body row g-3">
+    {% if person %}<div class="col-md-6"><label class="form-label" for="of-institute">Institute</label><input class="form-control" id="of-institute" value="{{ person.institute.name }}" disabled></div>{% elif form.fields.institute %}{% field form.institute %}{% else %}<div class="col-md-6"><label class="form-label" for="of-institute">Institute</label><input class="form-control" id="of-institute" value="{{ user.institute.name }}" disabled></div>{% endif %}
+    <div class="col-md-6"><label class="form-label" for="id_department">Department <span class="req" aria-hidden="true">*</span></label>{{ form.department }}
+      {% for e in form.department.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+      {% if form.fields.new_department %}<button type="button" class="btn btn-link p-0 mt-1" data-toggle-target="#new-department">Add a new department</button>
+      <div id="new-department"{% if not form.new_department.value and not form.new_department_code.value %} hidden{% endif %}><div class="row g-2 mt-0">{% field form.new_department "col-sm-8" %}{% field form.new_department_code "col-sm-4" %}</div><div class="form-text">Added to the {% if form.fields.institute %}chosen {% endif %}institute, and used instead of the choice above.</div></div>{% endif %}</div>
+  </div></section>
+  <section class="sheet"><div class="sheet-head"><h2>Sign-in</h2></div><div class="sheet-body row g-3">
+    {% field form.full_name %}{% field form.email %}
+    {% if not person %}{% field form.default_password %}{% endif %}{% field form.employee_code %}
+  </div></section>
+  <section class="sheet"><div class="sheet-head"><h2>Post and personal details</h2></div><div class="sheet-body row g-3">
+    {% field form.designation %}
+    {% field form.date_of_joining %}{% field form.date_of_birth %}{% field form.contact_no %}{% field form.qualification %}{% field form.previous_experience %}
+  </div></section>
+  <section class="sheet"><div class="sheet-head"><h2>Part in the appraisal</h2></div><div class="sheet-body row g-3">
+    {% field form.fills_appraisal "col-12" %}{% if person.authority %}<p class="soft mb-0">{{ person.full_name }} is {{ person.get_authority_display }}. {% if person.is_hoi %}Change that under <a href="{% url 'institute_edit' person.institute_id %}">Institutions</a>.{% else %}{% if user.is_hoi %}Change that under <a href="{% url 'head_edit' person.pk %}">Heads of department</a>.{% else %}The Head of Institute adds and changes heads of department.{% endif %}{% endif %}</p>{% endif %}
+  </div></section>
+  <datalist id="designations">{% for v in designations %}<option value="{{ v }}">{% endfor %}</datalist><datalist id="qualifications">{% for v in qualifications %}<option value="{{ v }}">{% endfor %}</datalist>
+  <button class="btn btn-primary">{% if person %}Save details{% else %}Add faculty{% endif %}</button>{% if not person %} <button class="btn btn-line" name="another" value="1">Add and enter another</button>{% endif %}
+</form>
+{% endblock %}

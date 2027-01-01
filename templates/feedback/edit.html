@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load portal static %}
+{% block title %}{% if object %}Settings{% else %}New form{% endif %}{% endblock %}
+{% block content %}
+<a class="back" href="{% if object %}{% url ns|add:':form' object.pk %}{% else %}{% url ns|add:':home' %}{% endif %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {% if object %}{{ object.heading|default:object.title }}{% else %}{{ feature.name }}{% endif %}</a>
+<div class="page-head"><div><h1>{% if object %}Settings{% else %}New form{% endif %}</h1><p>{% if object %}The questions have their own page.{% else %}First say who is asked and until when. The questions come next.{% endif %}</p></div></div>
+<form method="post" novalidate>{% csrf_token %}
+{% for e in form.non_field_errors %}<div class="notice notice-error"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><div>{{ e }}</div></div>{% endfor %}
+<section class="sheet"><div class="sheet-body row g-3">{% for f, css in form.rows %}{% field f css %}{% endfor %}</div></section>
+{% if courses %}<section class="sheet"><div class="sheet-head"><h2>Courses</h2><span class="soft">Students answer the same questions once for each course</span></div><div class="sheet-body">{{ courses.management_form }}
+  {% for e in courses.non_form_errors %}<div class="notice notice-error"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><div>{{ e }}</div></div>{% endfor %}
+  <div class="course-rows" id="course-rows">{% for c in courses.forms %}{% include "feedback/_course_row.html" %}{% endfor %}</div>
+  <template id="course-template">{% with c=courses.empty_form %}{% include "feedback/_course_row.html" %}{% endwith %}</template>
+  <button type="button" class="btn btn-line btn-sm mt-3" id="add-course"><i class="fa-solid fa-plus" aria-hidden="true"></i>Add course</button></div></section>{% endif %}
+<datalist id="programmes">{% for p in programmes %}<option value="{{ p }}">{% endfor %}</datalist>
+<button class="btn btn-primary">{% if object %}Save settings{% else %}Create and check the questions{% endif %}</button></form>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/course-rows.js' %}"></script>{% endblock %}

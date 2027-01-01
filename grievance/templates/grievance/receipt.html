@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Grievance submitted{% endblock %}
+{% block content %}
+<section class="sheet" style="max-width:620px"><div class="sheet-head"><h2>Your grievance is submitted</h2></div><div class="sheet-body">{% include "grievance/_receipt.html" %}<a class="btn btn-primary" href="{% url 'grievance:home' %}">I have saved both</a></div></section>
+{% endblock %}

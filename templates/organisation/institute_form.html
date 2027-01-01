@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load portal %}
+{% block title %}{% if institute_row %}{{ institute_row.name }}{% else %}Add institute{% endif %}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'institutes' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Institutions</a>
+<div class="page-head"><div><h1>{% if institute_row %}Edit institute{% else %}Add institute{% endif %}</h1>{% if institute_row %}<p>{{ institute_row.name }}</p>{% endif %}</div></div>
+{% if form.errors or head.errors %}<div class="notice notice-error" role="alert"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><div>Some details need to be corrected. They are marked below.</div></div>{% endif %}
+<form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+  <section class="sheet"><div class="sheet-head"><h2>Institute</h2></div><div class="sheet-body row g-3">
+    {% field form.name "col-12" %}{% field form.short_name %}{% field form.kind %}{% field form.affiliation "col-12" %}
+    {% field form.logo "col-md-8" %}<div class="col-md-4 d-flex align-items-center"><img id="logo-preview" class="logo-preview" alt="Logo"{% if institute_row.logo_url %} src="{{ institute_row.logo_url }}"{% else %} hidden{% endif %}></div></div></section>
+  <section class="sheet"><div class="sheet-head"><h2>Contact details</h2></div><div class="sheet-body row g-3">
+    {% field form.address "col-12" %}{% field form.city "col-md-4" %}{% field form.state "col-md-4" %}{% field form.pincode "col-md-4" %}{% field form.phone %}{% field form.email %}{% field form.website %}</div></section>
+  <section class="sheet" id="hoi"><div class="sheet-head"><h2>Head of Institute</h2><span class="soft">Signs in under Faculty, and adds the heads of department</span></div><div class="sheet-body row g-3">{% include "partials/officer.html" with o=head %}</div></section>
+  <button class="btn btn-primary">{% if institute_row %}Save institute{% else %}Add institute{% endif %}</button> <a class="btn btn-line" href="{% url 'institutes' %}">Cancel</a>
+</form>
+{% endblock %}

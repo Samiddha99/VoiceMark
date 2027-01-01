@@ -1,0 +1,21 @@
+{% extends "skeleton.html" %}{% load portal %}
+{% block title %}Register your organisation{% endblock %}
+{% block body %}
+<header class="front-strip"><div class="front-strip-in" style="max-width:820px">{% include "partials/brand.html" %}</div></header>
+<main class="gate-wide">
+  <a class="back" href="{% url 'login' %}?as=admin"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Sign in</a>
+  <div class="page-head"><div><h1>Register your organisation</h1><p>For the administrator of the organisation. After this you add its institutes, each with its own logo and Head of Institute.</p></div></div>
+  {% include "partials/messages.html" %}
+  {% if has_errors %}<div class="notice notice-error" role="alert"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><div>Some details need to be corrected. They are marked below.</div></div>{% endif %}
+  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+    <section class="sheet"><div class="sheet-head"><h2>Organisation</h2></div><div class="sheet-body row g-3">
+      {% for f in organisation_fields %}{% if f.name == "name" or f.name == "address" %}{% field f "col-12" %}{% elif f.name == "city" or f.name == "state" or f.name == "pincode" %}{% field f "col-md-4" %}{% elif f.name == "logo" %}{% field f "col-md-8" %}<div class="col-md-4 d-flex align-items-center"><img id="logo-preview" class="logo-preview" alt="Your logo" hidden></div>{% else %}{% field f %}{% endif %}{% endfor %}
+    </div></section>
+    <section class="sheet"><div class="sheet-head"><h2>Administrator</h2></div><div class="sheet-body row g-3">
+      {% for f in admin_fields %}{% field f %}{% endfor %}
+    </div></section>
+    {% for o in officers %}<section class="sheet"><div class="sheet-head"><h2>{{ o.label }}</h2><span class="soft">Signs in as Administrator, and signs the self-appraisals</span></div><div class="sheet-body row g-3">{% include "partials/officer.html" %}</div></section>{% endfor %}
+    <button class="btn btn-primary btn-lg">Register organisation</button>
+  </form>
+</main>
+{% endblock %}

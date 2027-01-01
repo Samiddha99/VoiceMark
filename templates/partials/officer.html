@@ -1,0 +1,1 @@
+{% load portal %}{% for e in o.non_field_errors %}<div class="col-12"><div class="notice notice-error mb-0">{{ e }}</div></div>{% endfor %}{% field o.full_name %}{% field o.designation %}{% field o.contact_no %}{% field o.email %}{% field o.password %}{% if o.person %}{% field o.replace "col-md-6 pt-md-4" %}{% endif %}

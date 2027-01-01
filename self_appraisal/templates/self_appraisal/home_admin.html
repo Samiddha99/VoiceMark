@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load portal humanize %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Dashboard</h1></div>
+  <div class="actions"><a class="btn btn-line" href="{% url 'faculty_add' %}"><i class="fa-solid fa-user-plus" aria-hidden="true"></i>Add faculty</a>{% if cycle %}<a class="btn btn-primary" href="{% url 'cycle' cycle.pk %}"><i class="fa-solid fa-file-signature" aria-hidden="true"></i>Open {{ cycle.academic_year }}</a>{% else %}<a class="btn btn-primary" href="{% url 'cycle_add' %}"><i class="fa-solid fa-plus" aria-hidden="true"></i>New appraisal</a>{% endif %}</div></div>
+{% if not setup_done %}
+<section class="sheet"><div class="sheet-head"><h2>Get started</h2></div><ol class="steps">
+  {% for text, done, link in steps %}<li{% if done %} class="done"{% endif %}><a href="{% url link %}">{{ text }}</a>{% if link == "faculty_import" and not done %}<span class="soft">Upload an Excel file, or <a href="{% url 'faculty_add' %}">add one person</a></span>{% endif %}</li>{% endfor %}
+</ol></section>{% endif %}
+{% if without_head or headless %}<div class="notice notice-info"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><div>{% if without_head %}No Head of Institute: {% for i in without_head %}<a href="{% url 'institute_edit' i.pk %}#hoi">{{ i.short_name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}. {% endif %}{% if headless %}{{ headless }} of {{ department_count }} departments have no head yet. The Head of Institute adds them.{% endif %}</div></div>{% endif %}
+{% include "grievance/_panel.html" %}
+{% include "self_appraisal/waiting.html" %}
+{% if unasked and running %}<div class="notice notice-info"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><div>No {{ cycle.academic_year }} appraisal yet for {% for i in unasked %}{{ i.short_name }}{% if not forloop.last %}, {% endif %}{% endfor %}. <a href="{% url 'cycle_add' %}">Add one</a>, or choose more institutes in the settings of an appraisal.</div></div>{% endif %}
+{% for row in running %}{% with cycle=row.cycle progress=row.progress by_department=row.by_department %}
+<section class="sheet">
+  <div class="sheet-head"><h2><a class="text-reset text-decoration-none" href="{% url 'cycle' cycle.pk %}">Self-appraisal {{ cycle.academic_year }}</a>{% if institute_count > 1 %} <span class="soft fs-6">{{ cycle.institutes_text }}</span>{% endif %}</h2><div class="d-flex gap-3 align-items-center">{% with s=cycle.state %}{% status s.0 s.1 %}{% endwith %}<span class="soft">Last date {{ cycle.closes_on|date:"d M Y" }}</span></div></div>
+  <div class="sheet-body">
+    <p class="mb-2"><b class="fs-4 num">{{ progress.received }} of {{ progress.total }}</b> forms received{% if progress.pending and cycle.is_open %}, {{ progress.pending }} pending{% if cycle.days_left >= 0 %} with {{ cycle.days_left }} day{{ cycle.days_left|pluralize }} left{% endif %}{% endif %}</p>
+    {% include "partials/meter.html" with p=progress %}<div class="mt-2">{% include "partials/key.html" %}</div>
+  </div>
+  {% if by_department %}<div class="table-responsive border-top"><table class="table"><thead><tr><th>Department</th><th style="width:45%">Progress</th><th class="text-end">Received</th></tr></thead><tbody>
+    {% for d in by_department %}<tr><td>{{ d.name }}</td><td>{% include "partials/meter.html" with p=d %}</td><td class="text-end num">{{ d.received }} of {{ d.total }}</td></tr>{% endfor %}
+  </tbody></table></div>{% endif %}
+</section>{% endwith %}{% endfor %}
+<div class="facts"><a href="{% url 'institutes' %}"><b class="num">{{ institute_count }}</b><span>Institutes</span></a><a href="{% url 'faculty' %}?status=active"><b class="num">{{ faculty_count }}</b><span>Active faculty</span></a><a href="{% url 'departments' %}"><b class="num">{{ department_count }}</b><span>Departments</span></a>{% if totals %}<a href="{% if running|length == 1 %}{% url 'cycle' cycle.pk %}?status=submitted{% else %}{% url 'cycles' %}{% endif %}"><b class="num">{{ totals.submitted }}</b><span>Waiting for review</span></a><a href="{% if running|length == 1 %}{% url 'cycle' cycle.pk %}?status=completed{% else %}{% url 'cycles' %}{% endif %}"><b class="num">{{ totals.completed }}</b><span>Completed</span></a>{% endif %}</div>
+<div class="row g-4">
+  <div class="col-xl-7"><section class="sheet h-100 mb-0"><div class="sheet-head"><h2>Latest forms</h2>{% if cycle %}<a href="{% url 'cycle' cycle.pk %}">See all</a>{% endif %}</div>
+    {% if recent %}<div class="table-responsive"><table class="table"><tbody>{% for s in recent %}<tr><td><div class="person">{% avatar s.user %}<div><a href="{{ s.get_absolute_url }}">{{ s.user.full_name }}</a><div class="small soft">{{ s.user.department.short }}</div></div></div></td><td>{% status s.status %}</td><td class="soft text-end">{{ s.submitted_at|naturaltime }}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<div class="blank"><h3>No forms yet</h3><p>Submitted forms appear here.</p></div>{% endif %}</section></div>
+  <div class="col-xl-5"><section class="sheet h-100 mb-0"><div class="sheet-head"><h2>Activity</h2><a href="{% url 'activity' %}">See all</a></div><ul class="log">{% for a in activity %}<li><i class="fa-solid fa-{{ a.icon }}" aria-hidden="true"></i><div>{{ a.text }}<small>{{ a.actor_name }}, {{ a.created_at|naturaltime }}</small></div></li>{% endfor %}</ul></section></div>
+</div>
+{% endblock %}

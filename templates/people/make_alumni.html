@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load portal %}
+{% block title %}Mark students as alumni{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'people' 'alumni' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Alumni</a>
+<div class="page-head"><div><h1>Mark students as alumni</h1><p>For a batch that has passed out{% if user.is_hod %}, in {{ user.department }}{% endif %}. They leave the student list and join the alumni list.</p></div></div>
+<section class="sheet"><div class="sheet-head"><h2>1. Choose the batch</h2></div>
+<form class="filters border-0" method="get" data-auto-submit>
+  {% if institutes %}<select class="form-select grow" name="institute" aria-label="Institute"><option value="">Choose the institute</option>{% for i in institutes %}<option value="{{ i.pk }}"{% if i == institute %} selected{% endif %}>{{ i.name }}</option>{% endfor %}</select>{% endif %}
+  {% if institute %}{% if departments %}<select class="form-select" name="department" aria-label="Department"><option value="">All departments</option>{% for d in departments %}<option value="{{ d.pk }}"{% if department == d.pk|stringformat:"s" %} selected{% endif %}>{{ d.name }}</option>{% endfor %}</select>{% endif %}
+  <select class="form-select" name="batch" aria-label="Batch"><option value="">Choose the batch</option>{% for b in batches %}<option value="{{ b.value }}"{% if b.value == batch %} selected{% endif %}>{{ b.label }} ({{ b.count }})</option>{% endfor %}</select>{% endif %}
+  <noscript><button class="btn btn-line fixed">Show</button></noscript></form>
+{% if institute and not batches %}<div class="blank"><h2>No students here</h2><p>There are no active students to mark as alumni.</p></div>{% endif %}</section>
+{% if students %}
+{% if early %}<div class="notice notice-warning"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><div>Batch {{ batch }} passes out in {{ year }}. Check that this is the batch you want.</div></div>{% endif %}
+<form method="post" novalidate data-confirm="Mark the ticked students as alumni?" data-text="They are no longer students: they get no more student feedback forms, and sign in under Alumni with their email or mobile number and the same password. Feedback they have given is kept. There is no button to turn them back into students." data-yes="Mark as alumni">{% csrf_token %}
+<section class="sheet"><div class="sheet-head"><h2>2. Tick the students</h2><span class="soft num">{{ students|length }} in this list</span></div>
+<div class="table-responsive"><table class="table"><thead><tr><th style="width:2.5rem"><input class="form-check-input" type="checkbox" id="tick-all" data-tick-all="input[name=person]" data-tick-bar="#make-bar"></th><th><label for="tick-all">Tick all</label></th><th>University roll</th><th>Department</th><th>Section</th><th>Signs in with</th></tr></thead><tbody>
+{% for s in students %}<tr><td><input class="form-check-input" type="checkbox" name="person" value="{{ s.pk }}" id="s{{ s.pk }}"></td><td><label class="fw-semibold" for="s{{ s.pk }}">{{ s.full_name }}</label></td><td class="num">{{ s.roll_no }}</td><td>{{ s.department.short }}</td><td>{{ s.section }}</td>
+<td>{% if s.email or s.mobile %}{{ s.email|default:"" }}{% if s.email and s.mobile %}<br>{% endif %}<span class="num">{{ s.mobile }}</span>{% else %}<input class="form-control form-control-sm" name="contact_{{ s.pk }}" maxlength="254" placeholder="Write an email or mobile no." aria-label="Email or mobile number of {{ s.full_name }}" style="min-width:15rem">{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<div class="bulkbar bulkbar-stay" id="make-bar" hidden><strong class="num" data-tick-count></strong><label for="passing_year" class="ms-auto">Year of passing</label><input class="form-control" id="passing_year" name="passing_year" inputmode="numeric" maxlength="4" value="{{ year }}" style="width:6rem"><button class="btn btn-primary"><i class="fa-solid fa-user-tie" aria-hidden="true"></i>Mark as alumni</button></div></section>
+<p class="soft">Alumni sign in with an email or a mobile number. Where a student has neither, write one here before marking them.</p></form>{% endif %}
+{% endblock %}

@@ -1,0 +1,1 @@
+<div class="meter" role="img" aria-label="{{ p.received }} of {{ p.total }} received">{% if p.total %}{% for k, v in p.items %}{% if v and k == "completed" or v and k == "submitted" or v and k == "returned" or v and k == "draft" %}<i class="m-{{ k }}" style="width:{% widthratio v p.total 100 %}%"></i>{% endif %}{% endfor %}{% endif %}</div>

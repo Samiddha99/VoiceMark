@@ -1,0 +1,4 @@
+{% for message in messages %}<div class="notice notice-{{ message.tags|default:'info' }}" role="status">
+  <i class="fa-solid fa-{% if message.tags == 'success' %}circle-check{% elif message.tags == 'error' %}circle-exclamation{% else %}circle-info{% endif %}" aria-hidden="true"></i><div>{{ message }}</div>
+  <button type="button" class="btn-close" data-dismiss-notice aria-label="Dismiss"></button>
+</div>{% endfor %}

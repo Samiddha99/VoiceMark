@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load portal humanize %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><div class="d-flex gap-3 align-items-center">{% avatar user "lg" %}<div><h1>{{ user.full_name }}</h1><p>{% if user.is_student %}{{ user.programme }}{% if user.batch %}, batch {{ user.batch }}{% endif %}{% else %}{{ user.programme }}{% if user.passing_year %}, passed out in {{ user.passing_year }}{% endif %}{% endif %}</p></div></div></div>
+<section class="sheet"><div class="sheet-head"><h2>{% if must %}{{ must }} waiting for your answer{% else %}Waiting for your answer{% endif %}</h2></div>
+{% if pending %}<ul class="todo">{% for p in pending %}{% include "feedback/_todo.html" with row=p.row feature=p.site.feature %}{% endfor %}</ul>{% else %}<div class="blank"><i class="fa-regular fa-circle-check big" aria-hidden="true"></i><h2>Nothing to answer now</h2><p>You are notified when a new form is published for you.</p></div>{% endif %}</section>
+{% include "grievance/_panel.html" %}
+{% for f in actions %}{% if forloop.first %}<section class="sheet"><div class="sheet-head"><h2>What changed because of your feedback</h2></div>{% endif %}<div class="quote"><strong>{{ f.heading|default:f.title }}</strong> <span class="soft">{{ f.academic_year }}</span><div class="pre measure mt-1">{{ f.action_taken }}</div></div>{% if forloop.last %}</section>{% endif %}{% endfor %}
+<div class="row g-4"><div class="col-xl-8"><section class="sheet h-100 mb-0"><div class="sheet-head"><h2>Already given</h2>{% if past_count > past|length %}<span class="soft">Latest {{ past|length }} of {{ past_count }}</span>{% endif %}</div>
+{% if past %}<div class="table-responsive"><table class="table"><thead><tr><th>About</th><th>Year</th><th>Given</th><th></th></tr></thead><tbody>{% for p in past %}{% include "feedback/_past.html" with row=p.row feature=p.site.feature %}{% endfor %}</tbody></table></div>{% else %}<div class="sheet-body soft">Feedback you give is listed here.</div>{% endif %}</section></div>
+<div class="col-xl-4"><section class="sheet h-100 mb-0"><div class="sheet-head"><h2>Notifications</h2><a href="{% url 'notifications' %}">See all</a></div>{% include "partials/notices.html" %}</section></div></div>
+{% endblock %}

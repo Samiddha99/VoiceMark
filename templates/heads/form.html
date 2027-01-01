@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load portal %}
+{% block title %}{% if head %}{{ head.full_name }}{% else %}Add HoD{% endif %}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'heads' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Heads of department</a>
+<div class="page-head"><div><h1>{% if head %}{{ head.full_name }}{% else %}Add HoD{% endif %}</h1>{% if head %}<p>{{ head.department|default:"No department yet" }}{% if not head.is_active %} <span class="tag">Deactivated</span>{% endif %}</p>{% endif %}</div>
+{% if head %}<div class="actions"><button class="btn btn-line" type="button" data-bs-toggle="modal" data-bs-target="#password"><i class="fa-solid fa-key" aria-hidden="true"></i>Reset password</button>
+  <form method="post" action="{% url 'head_change' head.pk %}"{% if head.is_active %} data-confirm="Deactivate {{ head.full_name }}?" data-text="They can no longer sign in. Everything they made is kept." data-yes="Deactivate"{% endif %}>{% csrf_token %}<input type="hidden" name="action" value="active"><button class="btn btn-line"><i class="fa-solid fa-{% if head.is_active %}user-slash{% else %}user-check{% endif %}" aria-hidden="true"></i>{% if head.is_active %}Deactivate{% else %}Activate{% endif %}</button></form>
+  <form method="post" action="{% url 'head_change' head.pk %}" data-confirm="Remove {{ head.full_name }} as HoD?" data-text="They stay on record as faculty, and no longer handle feedback, students or alumni. Forms they made are kept." data-yes="Remove as HoD">{% csrf_token %}<input type="hidden" name="action" value="step_down"><button class="btn btn-line"><i class="fa-solid fa-user-minus" aria-hidden="true"></i>Remove as HoD</button></form>
+  <form method="post" action="{% url 'head_change' head.pk %}" data-confirm="Delete {{ head.full_name }}?" data-text="The record and the sign-in are removed. This cannot be undone." data-yes="Delete" data-danger>{% csrf_token %}<input type="hidden" name="action" value="delete"><button class="btn btn-quiet-danger"><i class="fa-solid fa-trash" aria-hidden="true"></i>Delete</button></form></div>{% endif %}</div>
+{% if appoint and appoint.has_people %}<section class="sheet"><details{% if appointing %} open{% endif %}><summary class="p-3 fw-semibold">Choose someone already on the faculty list</summary><form method="post" class="sheet-body pt-0 row g-3" novalidate>{% csrf_token %}<input type="hidden" name="form" value="appoint">
+  {% for e in appoint.non_field_errors %}<div class="col-12"><div class="notice notice-error mb-0">{{ e }}</div></div>{% endfor %}{% field appoint.person %}{% field appoint.department %}<div class="col-12"><button class="btn btn-primary">Make HoD</button> <span class="soft ms-2">Their present password keeps working.</span></div></form></details></section>{% endif %}
+<form method="post" novalidate>{% csrf_token %}
+  {% for e in form.non_field_errors %}<div class="notice notice-error"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><div>{{ e }}</div></div>{% endfor %}
+  <section class="sheet"><div class="sheet-head"><h2>{% if head %}Post and sign-in{% else %}New person{% endif %}</h2></div><div class="sheet-body row g-3">
+    {% field form.full_name %}{% field form.designation %}
+    <div class="col-md-6"><label class="form-label" for="id_department">Department <span class="req" aria-hidden="true">*</span></label>{{ form.department }}
+      {% for e in form.department.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+      <button type="button" class="btn btn-link p-0 mt-1" data-toggle-target="#new-department">Add a new department</button>
+      <div id="new-department"{% if not form.new_department.value and not form.new_department_code.value and form.department.field.queryset.exists %} hidden{% endif %}><div class="row g-2 mt-0">{% field form.new_department "col-sm-8" %}{% field form.new_department_code "col-sm-4" %}</div><div class="form-text">Used instead of the choice above.</div></div></div>
+    {% field form.contact_no %}{% field form.email %}{% if not head %}{% field form.default_password %}{% endif %}
+  </div></section>
+  <section class="sheet"><div class="sheet-head"><h2>For the self-appraisal</h2><span class="soft">Can be filled in later</span></div><div class="sheet-body row g-3">
+    {% field form.employee_code %}{% field form.qualification %}{% field form.date_of_joining %}{% field form.date_of_birth %}{% field form.previous_experience %}{% field form.fills_appraisal "col-md-6 pt-md-4" %}
+  </div></section>
+  <button class="btn btn-primary">{% if head %}Save details{% else %}Add HoD{% endif %}</button>
+</form>
+{% if head %}<div class="modal fade" id="password" tabindex="-1" aria-labelledby="password-title" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><form class="modal-content" method="post" action="{% url 'head_password' head.pk %}">{% csrf_token %}
+  <div class="modal-header"><h2 id="password-title">Reset password</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body row g-3">{% field password_form.new_password "col-12" %}</div>
+  <div class="modal-footer"><button type="button" class="btn btn-line" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary">Reset password</button></div></form></div></div>{% endif %}
+{% endblock %}

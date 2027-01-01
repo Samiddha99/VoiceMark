@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load portal %}
+{% block title %}{% if person %}Edit {{ person.full_name }}{% else %}Add {{ spec.one }}{% endif %}{% endblock %}
+{% block content %}
+<a class="back" href="{% if person %}{% url 'person' kind person.pk %}{% else %}{% url 'people' kind %}{% endif %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {% if person %}{{ person.full_name }}{% else %}{{ spec.title }}{% endif %}</a>
+<div class="page-head"><h1>{% if person %}Edit details{% else %}Add {{ spec.one }}{% endif %}</h1>{% if not person %}<div class="actions"><a class="btn btn-line" href="{% url 'people_import' kind %}"><i class="fa-solid fa-file-excel" aria-hidden="true"></i>Upload Excel instead</a></div>{% endif %}</div>
+<form method="post" novalidate>{% csrf_token %}{% for e in form.non_field_errors %}<div class="notice notice-error"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><div>{{ e }}</div></div>{% endfor %}
+<section class="sheet"><div class="sheet-body row g-3">{% for f in form %}{% if f.name == "batch" or f.name == "section" or f.name == "passing_year" %}{% field f "col-md-4" %}{% else %}{% field f %}{% endif %}{% endfor %}</div></section>
+<datalist id="programmes">{% for p in programmes %}<option value="{{ p }}">{% endfor %}</datalist><datalist id="batches">{% for b in batches %}<option value="{{ b }}">{% endfor %}</datalist>
+<button class="btn btn-primary">{% if person %}Save details{% else %}Add {{ spec.one }}{% endif %}</button>{% if not person %} <button class="btn btn-line" name="another" value="1">Add and enter another</button>{% endif %}</form>
+{% endblock %}

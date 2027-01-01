@@ -1,0 +1,17 @@
+{% extends user.is_authenticated|yesno:"base.html,front.html" %}{% load static portal %}
+{% block title %}{{ g.reference }}{% endblock %}
+{% block content %}
+{% if user.is_authenticated %}<a class="back" href="{% url 'grievance:mine' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> My grievances</a>{% endif %}
+{% if notice %}<div class="notice notice-{% if notice.good %}success{% else %}error{% endif %}" role="status"><i class="fa-solid fa-circle-{% if notice.good %}check{% else %}exclamation{% endif %}" aria-hidden="true"></i><div>{{ notice.text }}</div></div>{% endif %}
+<div class="page-head"><div><h1 class="num">{{ g.reference }}</h1><p>{% include "grievance/_status.html" %}{% if g.is_open and g.due_on %} <span class="soft ms-2">To be settled by {{ g.due_on|date:"d M Y" }}</span>{% endif %}</p></div>
+<div class="actions">{% if code %}<form method="post" action="{% url 'grievance:track' %}">{% csrf_token %}<input type="hidden" name="reference" value="{{ g.reference }}"><input type="hidden" name="code" value="{{ code }}"><button class="btn btn-line" name="action" value="pdf"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i>Download PDF</button></form>{% else %}<a class="btn btn-line" href="{% url 'grievance:pdf' g.pk %}"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i>Download PDF</a>{% endif %}</div></div>
+{% if g.status == "info" %}<div class="notice notice-warning"><i class="fa-solid fa-circle-question" aria-hidden="true"></i><div>The office needs more information. Read its remark in the timeline, then reply.</div></div>{% endif %}
+<div class="row g-4"><div class="col-lg-7">{% include "grievance/_timeline.html" %}</div><div class="col-lg-5">
+{% if g.can_rate %}<section class="sheet"><div class="sheet-head"><h2>Are you satisfied with the result?</h2></div>{% include "grievance/_own_form.html" with form=rate_form name="rate" button="Save rating" %}</section>{% endif %}
+{% if g.can_reopen %}<section class="sheet"><details{% if action == "reopen" %} open{% endif %}><summary>Not settled? Open it again</summary><div class="px-3 soft">Possible until {{ g.reopen_until|date:"d M Y" }}.</div>{% include "grievance/_own_form.html" with form=reopen_form name="reopen" button="Open it again" %}</details></section>{% endif %}
+{% if g.is_open %}<section class="sheet"><div class="sheet-head"><h2>{% if g.status == "info" %}Reply{% else %}Add information{% endif %}</h2></div>{% include "grievance/_own_form.html" with form=reply_form name="reply" button="Send" %}</section>
+<section class="sheet"><details{% if action == "withdraw" %} open{% endif %}><summary>Withdraw this grievance</summary>{% include "grievance/_own_form.html" with form=withdraw_form name="withdraw" button="Withdraw" %}</details></section>{% endif %}
+</div></div>
+{% include "grievance/_content.html" %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/grievance.js' %}"></script>{% endblock %}

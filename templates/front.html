@@ -1,0 +1,5 @@
+{% extends "skeleton.html" %}
+{% block body %}
+<header class="front-strip"><div class="front-strip-in">{% include "partials/brand.html" %}</div></header>
+<main class="gate-wide" style="max-width:1080px"><a class="back" href="{% url 'home' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> All options</a>{% include "partials/messages.html" %}{% block content %}{% endblock %}</main>
+{% endblock %}

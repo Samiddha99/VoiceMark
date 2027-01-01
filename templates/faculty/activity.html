@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block title %}Activity{% endblock %}
+{% block content %}<div class="page-head"><div><h1>Activity</h1><p>{% if feedback %}Changes to feedback forms, students and alumni by the Head of Institute and heads of department.{% else %}Every change made by administrators and reviewers.{% endif %}</p></div></div>
+<section class="sheet"><ul class="log">{% for a in page %}<li><i class="fa-solid fa-{{ a.icon }}" aria-hidden="true"></i><div>{{ a.text }}<small>{{ a.actor_name }}, {{ a.created_at|date:"d M Y, h:i A" }}</small></div></li>{% endfor %}</ul>{% include "partials/pages.html" %}</section>{% endblock %}

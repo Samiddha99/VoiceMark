@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load portal %}
+{% block title %}My details{% endblock %}
+{% block content %}
+<div class="page-head"><div class="d-flex gap-3 align-items-center">{% avatar person "lg" %}<div><h1>{{ person.full_name }}</h1><p>{{ person.subtitle }}{% if person.department %}, {{ person.department }}{% endif %}</p></div></div></div>
+{% if not person.is_admin %}
+<section class="sheet"><div class="sheet-head"><h2>Record kept by the institute</h2></div><div class="sheet-body">
+  {% include "partials/person_details.html" %}
+  <p class="soft mb-0 mt-3">Something wrong here? Ask {% if person.is_hod %}the Head of Institute{% elif person.is_employee %}the administrator{% else %}your department{% endif %} to correct it.</p>
+</div></section>{% endif %}
+<section class="sheet"><div class="sheet-head"><h2>Details you can change</h2></div>
+<form method="post" enctype="multipart/form-data" class="sheet-body row g-3" novalidate>{% csrf_token %}
+  {% for e in form.non_field_errors %}<div class="col-12"><div class="notice notice-error mb-0"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><div>{{ e }}</div></div></div>{% endfor %}
+  {% for f in form %}{% field f "col-md-4" %}{% endfor %}
+  <div class="col-12"><button class="btn btn-primary">Save details</button> <a class="btn btn-line" href="{% url 'password_change' %}">Change password</a></div>
+</form></section>
+{% endblock %}

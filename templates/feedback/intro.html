@@ -1,0 +1,20 @@
+{% extends user.is_authenticated|yesno:"base.html,front.html" %}{% load portal %}
+{% block title %}{{ feature.name }}{% endblock %}
+{% block content %}
+{% include "feedback/_head.html" %}
+{% if shared %}{% include "feedback/_shared.html" %}{% endif %}
+<div class="row g-4">
+  <div class="col-lg-7"><section class="sheet h-100 mb-0"><div class="sheet-head"><h2>How it works</h2></div><ol class="steps">
+    {% if feature.key == "self_appraisal" %}<li>The administrator publishes the form for the year.</li><li>Each faculty member fills it in online and submits it.</li><li>The head of department, Head of Institute, Director and Chairman write their remarks.</li><li>Everyone can print the finished form.</li>
+    {% elif feature.sign_in == "alumni" %}<li>The Head of Institute or a head of department publishes the form.</li><li>Alumni sign in with their email or mobile number and answer it.</li><li>The answers become charts, averages and a report.</li><li>The institute writes down the action taken.</li>
+    {% else %}<li>The Head of Institute or a head of department publishes the form.</li><li>Students sign in with their university roll number and answer it, with their name or anonymously.</li><li>The answers become charts, averages and a report.</li><li>The institute writes down the action taken.</li>{% endif %}
+  </ol></section></div>
+  <div class="col-lg-5"><section class="sheet h-100 mb-0"><div class="sheet-head"><h2>{% if user.is_authenticated %}Who uses it{% else %}Sign in{% endif %}</h2></div><div class="sheet-body">
+    <dl class="details d-grid gap-3"><div><dt>Filled in by</dt><dd>{{ feature.filled_by }}</dd></div><div><dt>Handled by</dt><dd>{{ feature.managed_by }}</dd></div>{% if feature.key != "self_appraisal" %}<div><dt>Can read the results</dt><dd>Administrator, Director, Chairman{% if site.faculty_read %}, and all faculty without the names of students{% endif %}</dd></div>{% endif %}</dl>
+    {% if not user.is_authenticated %}<div class="d-grid gap-2 mt-4">
+      {% if feature.sign_in == "staff" %}<a class="btn btn-primary" href="{% url 'login' %}?as=staff&amp;next={{ feature.url|urlencode }}">Sign in as faculty</a><a class="btn btn-line" href="{% url 'login' %}?as=admin&amp;next={{ feature.url|urlencode }}">Sign in as administrator</a>
+      {% else %}<a class="btn btn-primary" href="{% url 'login' %}?as={{ feature.sign_in }}&amp;next={{ feature.url|urlencode }}">Sign in as {% if feature.sign_in == "alumni" %}alumni{% else %}student{% endif %}</a><a class="btn btn-line" href="{% url 'login' %}?as=staff&amp;next={{ feature.url|urlencode }}">Sign in as HoI or HoD</a>{% endif %}</div>
+        {% elif not shared %}<p class="soft mt-3 mb-0">{% if user.is_employee %}After the last date of a form, the averages of your courses are in <a href="{% url 'faculty_detail' user.pk %}">My performance</a>. The full result with the comments appears here when the head of department shares it.{% else %}Your account has nothing to fill in here.{% endif %}</p>{% endif %}
+  </div></section></div>
+</div>
+{% endblock %}

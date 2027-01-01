@@ -1,0 +1,9 @@
+{% autoescape off %}Dear {{ user.full_name }},
+
+Use this link to choose a new password for {{ platform }}, the feedback and appraisal portal. It works for 24 hours.
+
+{{ protocol }}://{{ domain }}{% url 'password_reset_confirm' uidb64=uid token=token %}
+
+If you did not ask for this, you can ignore this email.
+
+{{ user.belongs_to.name }}{% endautoescape %}

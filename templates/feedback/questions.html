@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Questions{% endblock %}
+{% block content %}
+<a class="back" href="{% url ns|add:':form' object.pk %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ object.heading|default:object.title }}</a>
+<div class="page-head"><div><h1>Questions</h1><p>Change the wording, add or remove questions, and drag to reorder. Press the gear to change choices and rows.</p></div>
+  <div class="actions"><div class="btn-group" role="group" aria-label="View"><button type="button" class="btn btn-line active" id="tab-edit">Edit</button><button type="button" class="btn btn-line" id="tab-preview">Preview</button></div><button type="button" class="btn btn-primary" id="save"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>Save form</button></div></div>
+{% if answered %}<div class="notice notice-warning"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><div>{{ answered }} {{ answered|pluralize:"response is,responses are" }} already in. They keep the questions they were given with, so changes now make the results harder to compare.</div></div>
+{% elif object.status == "draft" %}<div class="notice notice-info"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><div>Nobody sees this form yet. Save it, then <a href="{% url ns|add:':form' object.pk %}">go to its page to publish</a>.</div></div>{% endif %}
+<div id="problems" class="notice notice-error" role="alert" hidden><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><div><strong>The form is not saved yet</strong><ul></ul></div></div>
+<div class="with-nav" id="edit-view"><aside class="sheet section-nav" aria-label="Sections"><div class="savebar"><div class="state" id="save-state" role="status">All changes saved</div></div><div class="links py-2" id="section-links"></div></aside>
+  <div><div id="sections"></div><button type="button" class="btn btn-line" id="add-section"><i class="fa-solid fa-plus" aria-hidden="true"></i>Add section</button> <button type="button" class="btn btn-link" id="standard">Go back to the sample form</button></div></div>
+<div class="sheet fill{% if site.part_b %} printed{% endif %}" id="preview-view" hidden>{% if site.part_b %}<div class="paper-head">{% include "feedback/_paper_head.html" %}</div><h2 class="paper-title">{{ object.title }}</h2><div>{% else %}<div class="form-heading"><h2>{{ org.name }}</h2><p class="fw-semibold">{{ object.title }}</p><p>For the academic year {{ object.academic_year }}</p>{% endif %}{% if object.instructions %}<p class="pre measure mx-auto mt-3 text-start">{{ object.instructions }}</p>{% endif %}</div><form id="preview" novalidate></form></div>
+{{ data|json_script:"editor-data" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'vendor/sortable/Sortable.min.js' %}"></script><script src="{% static 'js/form-fields.js' %}"></script><script src="{% static 'js/editor.js' %}"></script>{% endblock %}

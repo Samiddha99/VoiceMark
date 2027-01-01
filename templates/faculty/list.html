@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load portal %}
+{% block title %}Faculty{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Faculty</h1><p>{{ everyone }} {{ everyone|pluralize:"person,people" }} on record{% if not user.is_admin and not user.is_hoi %} in {{ user.department }}{% endif %}</p></div>
+  {% if keeps %}<div class="actions">
+    <a class="btn btn-line" href="{% url 'faculty_import_format' %}"><i class="fa-solid fa-download" aria-hidden="true"></i>Excel format</a>
+    <a class="btn btn-line" href="{% url 'faculty_import' %}"><i class="fa-solid fa-file-excel" aria-hidden="true"></i>Upload Excel</a>
+    {% if everyone %}<a class="btn btn-line" href="{% url 'faculty_export' %}{% query page=None %}"><i class="fa-solid fa-table" aria-hidden="true"></i>Export list</a>{% endif %}
+    <a class="btn btn-primary" href="{% url 'faculty_add' %}"><i class="fa-solid fa-user-plus" aria-hidden="true"></i>Add faculty</a>
+  </div>{% endif %}</div>
+<section class="sheet">
+{% if everyone %}
+  <form class="filters" method="get" data-auto-submit>
+    <input class="form-control grow" type="search" name="q" value="{{ request.GET.q }}" placeholder="Name, email, code or phone" aria-label="Search faculty">
+    {% if user.is_admin and institutes|length > 1 %}<select class="form-select" name="institute" aria-label="Institute"><option value="">All institutes</option>{% for i in institutes %}<option value="{{ i.pk }}"{% if request.GET.institute == i.pk|stringformat:"s" %} selected{% endif %}>{{ i.short_name }}</option>{% endfor %}</select>{% endif %}
+    {% if user.is_admin or user.is_hoi %}<select class="form-select" name="department" aria-label="Department" data-depends="[name=institute]"><option value="">All departments</option>{% for d in departments %}<option value="{{ d.pk }}" data-parent="{{ d.institute_id }}"{% if request.GET.department == d.pk|stringformat:"s" %} selected{% endif %}>{{ d.name }}{% if institutes|length > 1 %} ({{ d.institute.short_name }}){% endif %}</option>{% endfor %}</select>{% endif %}
+    {% if user.is_admin or user.is_hoi %}<select class="form-select" name="role" aria-label="Post"><option value="">All posts</option><option value="hod"{% if request.GET.role == "hod" %} selected{% endif %}>Heads of department</option><option value="hoi"{% if request.GET.role == "hoi" %} selected{% endif %}>Heads of Institute</option></select>{% endif %}
+    {% if keeps %}<select class="form-select" name="status" aria-label="Account"><option value="">All accounts</option><option value="active"{% if request.GET.status == "active" %} selected{% endif %}>Active</option><option value="deactivated"{% if request.GET.status == "deactivated" %} selected{% endif %}>Deactivated</option></select>{% endif %}
+    <button class="btn btn-line fixed">Search</button>{% if filtering %}<a class="btn btn-link fixed" href="{% url 'faculty' %}">Clear</a>{% endif %}
+  </form>
+  {% if page.object_list %}<div class="table-responsive"><table class="table"><thead><tr><th>Name</th>{% if keeps %}<th>Code</th>{% endif %}<th>Department</th><th>Contact</th>{% if keeps %}<th class="text-end">Teaching (of 5)</th><th>Account</th><th><span class="visually-hidden">Actions</span></th>{% endif %}</tr></thead><tbody>
+  {% for p in page %}<tr><td><div class="person">{% avatar p %}<div><a href="{% url 'faculty_detail' p.pk %}">{{ p.full_name }}</a><div class="small soft">{{ p.designation }}{% if p.authority %} <span class="tag">{% if p.authority == "hod" %}HoD{% else %}HoI{% endif %}</span>{% endif %}</div></div></div></td>
+    {% if keeps %}<td class="num">{{ p.employee_code }}</td>{% endif %}<td>{{ p.department|default:"" }}{% if institutes|length > 1 %}<div class="small soft">{{ p.institute.short_name }}</div>{% endif %}</td><td><span class="num">{{ p.contact_no }}</span><div class="small soft">{{ p.email }}</div></td>{% if keeps %}<td class="text-end num fw-semibold">{{ p.average|default_if_none:"" }}</td>
+    <td>{% if not p.is_active %}<span class="status">Deactivated</span>{% elif p.must_change_password %}<span class="status">{% if p.last_login %}Password not changed{% else %}Not signed in yet{% endif %}</span>{% else %}<span class="status status-open">Active</span>{% endif %}</td>
+    <td class="text-end">{% if p.changeable %}<a class="btn btn-sm btn-line icon-only" href="{% url 'faculty_edit' p.pk %}" aria-label="Edit {{ p.full_name }}" title="Edit"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>{% endif %}</td>{% endif %}</tr>{% endfor %}
+  </tbody></table></div>{% include "partials/pages.html" %}
+  {% else %}<div class="blank"><h2>Nobody matches this search</h2><p>Try fewer words or another department.</p><a class="btn btn-line" href="{% url 'faculty' %}">Clear the search</a></div>{% endif %}
+{% else %}<div class="blank"><i class="fa-solid fa-users big" aria-hidden="true"></i><h2>{% if keeps %}Add your faculty{% else %}Nobody on record{% endif %}</h2>{% if keeps %}<p>Download the Excel format, fill in one row for each person, and upload it. You can also add people one at a time.</p><a class="btn btn-primary" href="{% url 'faculty_import' %}"><i class="fa-solid fa-file-excel" aria-hidden="true"></i>Upload Excel</a> <a class="btn btn-line" href="{% url 'faculty_add' %}">Add one person</a>{% endif %}</div>{% endif %}
+</section>
+{% endblock %}

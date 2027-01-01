@@ -1,0 +1,18 @@
+{% extends "skeleton.html" %}
+{% block body %}
+<div class="gate">
+  <section class="gate-side">
+    <a class="gate-home" href="{% url 'home' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> All options</a>
+    {% include "partials/brand.html" %}
+    <h1>Every voice leaves a mark</h1>
+    <p>One place for the self-appraisal of faculty and the feedback of students and alumni.</p>
+    <div class="paper" aria-hidden="true">
+      <div class="row-line"><span>Administrator, Director, Chairman</span><span>with email</span></div>
+      <div class="row-line"><span>Faculty, HoD, HoI</span><span>with email</span></div>
+      <div class="row-line"><span>Students</span><span>with university roll no.</span></div>
+      <div class="row-line"><span>Alumni</span><span>with email or mobile</span></div>
+    </div>
+  </section>
+  <main class="gate-main"><div class="gate-box">{% include "partials/messages.html" %}{% block content %}{% endblock %}</div></main>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Edit form {{ cycle.academic_year }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'cycle' cycle.pk %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Appraisal {{ cycle.academic_year }}</a>
+<div class="page-head"><div><h1>Edit the {{ cycle.academic_year }} form</h1><p>Change the wording, add or remove questions, and drag to reorder.</p></div>
+  <div class="actions"><div class="btn-group" role="group" aria-label="View"><button type="button" class="btn btn-line active" id="tab-edit">Edit</button><button type="button" class="btn btn-line" id="tab-preview">Preview</button></div><button type="button" class="btn btn-primary" id="save"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>Save form</button></div></div>
+{% if submitted or started %}<div class="notice notice-warning"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><div>{% if submitted %}{{ submitted }} faculty have already submitted. Their forms stay as they were submitted. {% endif %}{% if started %}{{ started }} {{ started|pluralize:"person is,people are" }} still filling it in and will see your changes. If you delete a question, their answer to it is lost.{% endif %}</div></div>{% endif %}
+<div id="problems" class="notice notice-error" role="alert" hidden><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><div><strong>The form is not saved yet</strong><ul></ul></div></div>
+<div class="with-nav" id="edit-view"><aside class="sheet section-nav" aria-label="Sections"><div class="savebar"><div class="state" id="save-state" role="status">All changes saved</div></div><div class="links py-2" id="section-links"></div></aside>
+  <div><div id="sections"></div><button type="button" class="btn btn-line" id="add-section"><i class="fa-solid fa-plus" aria-hidden="true"></i>Add section</button> <button type="button" class="btn btn-link" id="standard">Go back to the standard format</button>
+  <section class="sheet mt-4"><div class="sheet-head"><h2>Recommendations and decision</h2></div><div class="sheet-body"><p class="soft">These follow the form, in this order. Switch off a stage your institute does not use.</p><div id="stages"></div></div></section></div></div>
+<div class="sheet fill" id="preview-view" hidden><div class="form-heading"><h2>{{ org.name }}</h2><p class="fw-semibold">{{ cycle.title }}</p><p>For the academic year {{ cycle.academic_year }}</p>{% if cycle.instructions %}<p class="pre measure mx-auto mt-3 text-start">{{ cycle.instructions }}</p>{% endif %}</div><div class="form-profile soft">Name, designation, department, contact no., date of joining, date of birth, qualification and experience are filled in from the faculty record.</div><form id="preview" novalidate></form></div>
+{{ data|json_script:"editor-data" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'vendor/sortable/Sortable.min.js' %}"></script><script src="{% static 'js/form-fields.js' %}"></script><script src="{% static 'js/editor.js' %}"></script>{% endblock %}

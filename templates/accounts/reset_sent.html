@@ -1,0 +1,3 @@
+{% extends "gate.html" %}
+{% block title %}Check your email{% endblock %}
+{% block content %}<h2 class="mb-2">Check your email</h2><p>If that address has an account, a link is on its way. It works for 24 hours.</p><p class="soft">Nothing after a few minutes? Look in spam, or ask your administrator to reset the password.</p><a class="btn btn-line" href="{% url 'login' %}">Back to sign in</a>{% endblock %}

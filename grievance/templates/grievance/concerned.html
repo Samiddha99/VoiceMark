@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ g.reference }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'grievance:home' %}#about"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Grievances</a>
+<div class="page-head"><div><h1 class="num">{{ g.reference }}</h1><p>{{ g.get_category_display }}, {{ g.get_level_display|lower }}, submitted on {{ g.submitted_on|date:"d M Y" }}</p></div></div>
+<div class="notice notice-info"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><div>You are named in this grievance as faculty concerned, so you can follow its status. What was written, the files and the name of the person who submitted it are only with the office that handles it. That office will contact you if it needs your statement.</div></div>
+<div class="col-lg-8">{% include "grievance/_timeline.html" %}</div>
+{% endblock %}

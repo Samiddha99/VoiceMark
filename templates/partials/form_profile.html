@@ -1,0 +1,6 @@
+{% load portal %}<div class="form-profile"><dl class="details">
+  <div><dt>Name</dt><dd>{{ profile.name }}</dd></div><div><dt>Date of joining</dt><dd>{{ profile.date_of_joining|isodate }}</dd></div>
+  <div><dt>Designation</dt><dd>{{ profile.designation }}</dd></div><div><dt>Date of birth</dt><dd>{{ profile.date_of_birth|isodate }}</dd></div>
+  <div><dt>Department</dt><dd>{{ profile.department }}</dd></div><div><dt>Qualification</dt><dd>{{ profile.qualification }}</dd></div>
+  <div><dt>Contact no.</dt><dd class="num">{{ profile.contact_no }}</dd></div><div><dt>Experience</dt><dd>{{ profile.experience }}</dd></div>
+</dl></div>

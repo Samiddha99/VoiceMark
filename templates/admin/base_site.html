@@ -1,0 +1,5 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ title }} | {{ site_title|default:"Admin" }}{% endblock %}
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}" style="display:flex;align-items:center;gap:10px">{% if org.logo_url %}<img src="{{ org.logo_url }}" alt="" style="width:36px;height:36px;object-fit:contain;background:#fff;border-radius:4px">{% endif %}<span>{% if org %}{{ org.name }}{% else %}{{ site_header }}{% endif %}</span></a></div>
+{% endblock %}

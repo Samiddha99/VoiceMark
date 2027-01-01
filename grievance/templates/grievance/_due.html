@@ -1,0 +1,1 @@
+{% if not g.is_open %}<span class="soft">{{ g.days }} day{{ g.days|pluralize }} taken</span>{% elif g.is_overdue %}<span class="tag tag-late">Overdue since {{ g.due_on|date:"d M" }}</span>{% else %}{{ g.due_on|date:"d M Y" }}{% endif %}

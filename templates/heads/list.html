@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load portal %}
+{% block title %}Heads of department{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Heads of department</h1><p>You add the HoDs. Each signs in with their email and handles the feedback, students and alumni of their department. You see everything they do.</p></div>
+  <div class="actions"><a class="btn btn-primary" href="{% url 'head_add' %}"><i class="fa-solid fa-user-plus" aria-hidden="true"></i>Add HoD</a></div></div>
+<section class="sheet">
+{% if rows %}<div class="table-responsive"><table class="table"><thead><tr><th>Name</th><th>Department</th><th>Sign-in email</th><th class="text-end">Students</th><th class="text-end">Alumni</th><th>Account</th><th><span class="visually-hidden">Actions</span></th></tr></thead><tbody>
+{% for r in rows %}{% with h=r.head %}<tr><td><div class="person">{% avatar h %}<div><a href="{% url 'head_edit' h.pk %}">{{ h.full_name }}</a><div class="small soft">{{ h.designation }}</div></div></div></td><td>{{ h.department|default:"No department yet" }}</td><td>{{ h.email }}<div class="small soft num">{{ h.contact_no }}</div></td>
+<td class="text-end num">{{ r.department.students|default:0 }}</td><td class="text-end num">{{ r.department.alumni|default:0 }}</td>
+<td>{% if not h.is_active %}<span class="status">Deactivated</span>{% elif h.must_change_password %}<span class="status">{% if h.last_login %}Password not changed{% else %}Not signed in yet{% endif %}</span>{% else %}<span class="status status-open">Active</span>{% endif %}</td>
+<td class="text-end"><a class="btn btn-sm btn-line icon-only" href="{% url 'head_edit' h.pk %}" aria-label="Edit {{ h.full_name }}" title="Edit"><i class="fa-solid fa-pen" aria-hidden="true"></i></a></td></tr>{% endwith %}{% endfor %}</tbody></table></div>
+{% else %}<div class="blank"><i class="fa-solid fa-user-tie big" aria-hidden="true"></i><h2>Add your first HoD</h2><p>Give the name, email, department and a first password. The HoD can then sign in and use the portal.</p><a class="btn btn-primary" href="{% url 'head_add' %}">Add HoD</a></div>{% endif %}</section>
+{% if without %}<section class="sheet"><div class="sheet-head"><h2>Departments without a head</h2><a href="{% url 'departments' %}">All departments</a></div><div class="table-responsive"><table class="table"><tbody>{% for d in without %}<tr><td class="fw-semibold">{{ d.name }}</td><td class="text-end"><a class="btn btn-sm btn-line" href="{% url 'head_add' %}?department={{ d.pk }}">Add HoD</a></td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+{% endblock %}

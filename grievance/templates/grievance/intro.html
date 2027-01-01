@@ -1,0 +1,12 @@
+{% extends user.is_authenticated|yesno:"base.html,front.html" %}
+{% block title %}{{ feature.name }}{% endblock %}
+{% block content %}
+<div class="page-head c-grievance"><div><h1>{{ feature.name }}</h1><p>{{ feature.summary }}</p></div></div>
+<div class="row g-4"><div class="col-lg-7"><section class="sheet h-100 mb-0"><div class="sheet-head"><h2>How it works</h2></div><ol class="steps">
+<li>Sign in as a student or as faculty, and submit the grievance with your name or anonymously.</li><li>A departmental grievance goes to the head of department, an institutional one to the Head of Institute.</li>
+<li>The office writes a remark with every step. It can pass the grievance on to the Head of Institute, the Director or the Chairman.</li><li>You follow the timeline with the reference ID, and say at the end whether it is settled.</li></ol></section></div>
+<div class="col-lg-5"><section class="sheet h-100 mb-0"><div class="sheet-head"><h2>{% if user.is_authenticated %}Track a grievance{% else %}Start{% endif %}</h2></div><div class="sheet-body">
+{% if user.is_authenticated %}<p>Alumni accounts cannot submit grievances.</p>{% else %}<div class="d-grid gap-2 mb-3"><a class="btn btn-primary" href="{% url 'login' %}?as=student&amp;next={{ feature.url|urlencode }}">Sign in as student</a><a class="btn btn-line" href="{% url 'login' %}?as=staff&amp;next={{ feature.url|urlencode }}">Sign in as faculty, HoD or HoI</a><a class="btn btn-line" href="{% url 'login' %}?as=admin&amp;next={{ feature.url|urlencode }}">Sign in as Administrator, Director or Chairman</a></div>{% endif %}
+<a href="{% url 'grievance:track' %}">Track an anonymous grievance with its code</a></div></section></div></div>
+{% include "grievance/_helplines.html" %}
+{% endblock %}

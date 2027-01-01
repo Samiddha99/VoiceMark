@@ -1,0 +1,9 @@
+{% extends "gate.html" %}
+{% block title %}Choose your institute{% endblock %}
+{% block content %}
+<h2>Which institute are you from?</h2><p class="soft">Your roll number or mobile number is used in more than one institute.</p>
+<form method="post" action="{% url 'login' %}" class="institutes">{% csrf_token %}<input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="next" value="{{ next }}">
+  {% for p in people %}<button name="pick" value="{{ p.pk }}">{% with i=p.institute %}{% if i.logo_url %}<img src="{{ i.logo_url }}" alt="">{% else %}<span class="crest"><i class="fa-solid fa-building-columns" aria-hidden="true"></i></span>{% endif %}<span><strong>{{ i.name }}</strong><small>{{ i.city }}</small></span>{% endwith %}</button>{% endfor %}
+</form>
+<p class="mt-3 mb-0"><a href="{% url 'login' %}">Back to sign in</a></p>
+{% endblock %}

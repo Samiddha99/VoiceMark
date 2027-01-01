@@ -1,0 +1,25 @@
+<dl class="details">
+{% if person.is_student or person.is_alumni %}
+  <div><dt>University roll no.</dt><dd class="num">{{ person.roll_no|default:"Not given" }}</dd></div>
+  <div><dt>Department</dt><dd>{{ person.department|default:"Not given" }}</dd></div>
+  <div><dt>Programme</dt><dd>{{ person.programme|default:"Not given" }}</dd></div>
+  <div><dt>{% if person.is_student %}Batch{% else %}Session{% endif %}</dt><dd>{{ person.batch|default:"Not given" }}</dd></div>
+  {% if person.is_student %}<div><dt>Section</dt><dd>{{ person.section|default:"Not given" }}</dd></div>
+  {% else %}<div><dt>Year of passing</dt><dd>{{ person.passing_year|default:"Not given" }}</dd></div><div><dt>Present status</dt><dd>{{ person.present_status|default:"Not given" }}{% if person.job_title %}, {{ person.job_title }}{% endif %}{% if person.employer %}, {{ person.employer }}{% endif %}</dd></div>{% endif %}
+  <div><dt>Email</dt><dd>{{ person.email|default:"Not given" }}</dd></div>
+  <div><dt>{% if person.is_alumni %}Mobile number{% else %}Contact no.{% endif %}</dt><dd class="num">{{ person.contact_no|default:"Not given" }}</dd></div>
+  {% if person.added_by and keeps %}<div><dt>Added by</dt><dd>{{ person.added_by.full_name }}, {{ person.created_at|date:"d M Y" }}</dd></div>{% endif %}
+{% else %}
+  {% if person.is_employee and not brief %}<div><dt>Employee code</dt><dd>{{ person.employee_code|default:"Not given" }}</dd></div>{% endif %}
+  <div><dt>Email</dt><dd>{{ person.email }}</dd></div>
+  <div><dt>Designation</dt><dd>{{ person.designation }}</dd></div>
+  {% if person.is_employee %}<div><dt>Institute</dt><dd>{{ person.institute.name }}</dd></div>{% endif %}
+  {% if person.is_employee %}<div><dt>Department</dt><dd>{{ person.department|default:"Not given" }}</dd></div>{% endif %}
+  <div><dt>Contact no.</dt><dd class="num">{{ person.contact_no|default:"Not given" }}</dd></div>
+  {% if person.is_employee and not brief %}<div><dt>Date of joining</dt><dd>{{ person.date_of_joining|date:"d M Y"|default:"Not given" }}</dd></div>
+  <div><dt>Date of birth</dt><dd>{{ person.date_of_birth|date:"d M Y"|default:"Not given" }}</dd></div>
+  <div><dt>Experience</dt><dd>{{ person.experience_text }}</dd></div>{% endif %}
+  {% if person.is_employee %}<div><dt>Highest qualification</dt><dd>{{ person.qualification|default:"Not given" }}</dd></div>{% endif %}
+  {% if person.authority %}<div><dt>Post</dt><dd>{{ person.get_authority_display }}</dd></div>{% endif %}
+  {% if person.added_by and not brief and person.pk != user.pk %}<div><dt>Added by</dt><dd>{{ person.added_by.full_name }}, {{ person.created_at|date:"d M Y" }}</dd></div>{% endif %}
+{% endif %}</dl>

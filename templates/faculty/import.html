@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Upload faculty{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'faculty' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Faculty</a>
+<div class="page-head"><div><h1>Upload faculty from Excel</h1><p>One file can hold faculty of {% if institutes|length > 1 %}all your institutes{% elif department %}{{ department }}{% else %}{{ institutes.0.name }}{% endif %}. Every row is checked first. Nothing is saved until you confirm.</p></div></div>
+<section class="sheet"><div class="sheet-head"><h2>1. Download the format and fill it in</h2><a class="btn btn-primary" href="{% url 'faculty_import_format' %}"><i class="fa-solid fa-download" aria-hidden="true"></i>Download Excel format</a></div>
+  <div class="sheet-body"><p class="mb-2">Write one person in each row of the <strong>Faculty</strong> sheet. {% if department %}Every row belongs to {{ department }}.{% else %}Choose the institute first, and the department list shows only its departments.{% endif %} The <strong>How to fill</strong> sheet has an example for every column.</p>
+  <details><summary class="fw-semibold">Columns in the format</summary><div class="table-responsive mt-2"><table class="table border"><thead><tr><th>Column</th><th>Needed</th><th>What to write</th></tr></thead><tbody>{% for key, heading, needed, width, note in columns %}<tr><td class="fw-semibold">{{ heading }}</td><td>{{ needed|yesno:"Yes,Optional" }}</td><td>{{ note }}</td></tr>{% endfor %}</tbody></table></div></details></div></section>
+<section class="sheet" id="upload" data-url="{% url 'faculty_import_check' %}"><div class="sheet-head"><h2>2. Upload the filled file</h2></div><div class="sheet-body">
+  <label class="drop drop-big" id="drop"><i class="fa-solid fa-file-excel" aria-hidden="true"></i><span id="file-name"><strong>Choose the Excel file</strong> or drop it here</span><input class="visually-hidden" type="file" id="file" accept=".xlsx"></label>
+  <div class="form-check mt-3"><input class="form-check-input" type="checkbox" id="update"><label class="form-check-label" for="update">Update people who are already on record<span class="form-text d-block">Matched by email. Their passwords are not changed.</span></label></div>
+  <div id="problem" class="notice notice-error mt-3 mb-0" role="alert" hidden><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><div></div></div></div></section>
+<section class="sheet" id="result" hidden><div class="sheet-head"><h2>3. Check and add</h2><button class="btn btn-primary" type="button" id="save"></button></div>
+  <div class="sheet-body" id="summary" role="status"></div>
+  <div class="table-responsive border-top" style="max-height:560px"><table class="table"><thead><tr><th>Row</th><th>Name</th><th>Email</th><th>Code</th><th>Institute</th><th>Department</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/import.js' %}"></script>{% endblock %}

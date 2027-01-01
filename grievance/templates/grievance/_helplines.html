@@ -1,0 +1,1 @@
+<div class="notice notice-warning mt-4" id="helplines"><i class="fa-solid fa-phone" aria-hidden="true"></i><div><strong>In danger now? Call first, write later.</strong><ul class="helplines">{% for name, number in helplines %}<li>{{ name }}: <a href="tel:{{ number }}" class="num">{{ number }}</a></li>{% endfor %}</ul></div></div>

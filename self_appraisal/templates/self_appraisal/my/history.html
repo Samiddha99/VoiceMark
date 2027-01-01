@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load portal %}
+{% block title %}My appraisals{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>My appraisals</h1><p>Every year's form, with the PDF of what you submitted.</p></div></div>
+<section class="sheet">{% if rows %}<div class="table-responsive"><table class="table"><thead><tr><th>Academic year</th><th>Last date</th><th>Your form</th><th>Submitted on</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td class="fw-semibold fs-5">{{ r.cycle.academic_year }}</td><td class="text-nowrap">{{ r.cycle.closes_on|date:"d M Y" }}</td><td>{% if r.form %}{% status r.form.status %}{% if r.form.is_viewable and r.form.is_late %} <span class="tag tag-late">Late</span>{% endif %}{% elif r.cycle.is_open %}{% status "none" %}{% elif r.cycle.is_scheduled %}<span class="soft">Opens {{ r.cycle.opens_on|date:"d M Y" }}</span>{% else %}<span class="soft">Not submitted</span>{% endif %}</td><td>{% if r.form.is_viewable %}{{ r.form.submitted_at|date:"d M Y" }}{% endif %}</td>
+<td class="text-end text-nowrap">{% if r.form.is_viewable %}<a class="btn btn-sm btn-line" href="{{ r.form.get_absolute_url }}"><i class="fa-solid fa-eye" aria-hidden="true"></i>See form</a> <a class="btn btn-sm btn-line" href="{% url 'submission_pdf' r.form.pk %}"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i>PDF</a>{% elif r.form.can_edit or not r.form and r.cycle.is_open %}<a class="btn btn-sm btn-primary" href="{% url 'my_fill' r.cycle.pk %}"><i class="fa-solid fa-pen" aria-hidden="true"></i>{% if r.form.status == "returned" %}Correct{% elif r.form %}Continue{% else %}Start{% endif %}</a>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="blank"><i class="fa-regular fa-file-lines big" aria-hidden="true"></i><h2>No appraisals yet</h2><p>You are notified when the administrator publishes the first form.</p></div>{% endif %}</section>
+{% endblock %}

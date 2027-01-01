@@ -1,0 +1,9 @@
+<section class="sheet"><div class="sheet-head"><h2>{{ g.subject }}</h2>{% if role == "handler" %}{% include "grievance/_priority.html" %}{% endif %}</div><div class="sheet-body">
+<div class="pre measure mb-3">{{ g.description }}</div>
+{% if g.expected %}<h3 class="fs-6 mb-1">What should be done</h3><div class="pre measure mb-3">{{ g.expected }}</div>{% endif %}
+{% include "grievance/_files.html" with items=own_files %}
+<dl class="details mt-3"><div><dt>Level</dt><dd>{{ g.get_level_display }}</dd></div><div><dt>Category</dt><dd>{{ g.get_category_display }}</dd></div>{% if g.department %}<div><dt>Department</dt><dd>{{ g.department }}</dd></div>{% endif %}
+<div><dt>Submitted on</dt><dd>{{ steps.0.event.when }}</dd></div>{% if g.incident_on %}<div><dt>Date of the incident</dt><dd>{{ g.incident_on|date:"d M Y" }}</dd></div>{% endif %}{% if g.place %}<div><dt>Place</dt><dd>{{ g.place }}</dd></div>{% endif %}
+{% if g.is_open and g.due_on %}<div><dt>To be settled by</dt><dd>{% include "grievance/_due.html" %}</dd></div>{% endif %}{% if g.settled_on %}<div><dt>Settled on</dt><dd>{{ g.settled_on|date:"d M Y" }}</dd></div>{% endif %}
+{% if concerned %}<div><dt>Faculty concerned</dt><dd>{% for p in concerned %}{{ p.full_name }}{% if p.department %} ({{ p.department.short }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</dd></div>{% endif %}
+{% if g.rating %}<div><dt>Satisfaction</dt><dd>{{ g.rating }} out of 5{% if g.rating_comment %}<div class="fw-normal">{{ g.rating_comment }}</div>{% endif %}</dd></div>{% endif %}</dl></div></section>

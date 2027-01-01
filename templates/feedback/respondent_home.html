@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load portal %}
+{% block title %}{{ feature.name }}{% endblock %}
+{% block content %}
+{% include "feedback/_head.html" %}
+<section class="sheet"><div class="sheet-head"><h2>Waiting for your answer</h2></div>
+{% if pending %}<ul class="todo">{% for row in pending %}{% include "feedback/_todo.html" %}{% endfor %}</ul>{% else %}<div class="blank"><i class="fa-regular fa-circle-check big" aria-hidden="true"></i><h2>Nothing to answer now</h2><p>You are notified when a new form is published for you.</p></div>{% endif %}</section>
+{% if past %}<section class="sheet"><div class="sheet-head"><h2>Already given</h2><a href="{% url ns|add:':receipt' %}">Open an anonymous answer</a></div><div class="table-responsive"><table class="table"><thead><tr><th>About</th><th>Year</th><th>Given</th><th></th></tr></thead><tbody>{% for row in past %}{% include "feedback/_past.html" %}{% endfor %}</tbody></table></div></section>{% endif %}
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Upload {{ spec.many }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'people' kind %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ spec.title }}</a>
+<div class="page-head"><div><h1>Upload {{ spec.many }} from Excel</h1><p>Every row is checked first. Nothing is saved until you confirm.</p></div></div>
+{% if institutes|length > 1 %}<form method="get" class="sheet sheet-body d-flex flex-wrap align-items-center gap-3" data-auto-submit><label class="fw-semibold" for="choose-institute">Institute</label><select class="form-select" name="institute" id="choose-institute" style="max-width:28rem"><option value="">Choose the institute of these {{ spec.many }}</option>{% for i in institutes %}<option value="{{ i.pk }}"{% if i == institute %} selected{% endif %}>{{ i.name }}</option>{% endfor %}</select><noscript><button class="btn btn-line">Go</button></noscript></form>{% endif %}
+{% if institute %}<section class="sheet"><div class="sheet-head"><h2>1. Download the format and fill it in</h2><a class="btn btn-primary" href="{% url 'people_import_format' kind %}{% if institutes %}?institute={{ institute.pk }}{% endif %}"><i class="fa-solid fa-download" aria-hidden="true"></i>Download Excel format</a></div>
+  <div class="sheet-body"><p class="mb-2">Write one person in each row of the <strong>{{ spec.title }}</strong> sheet. The <strong>How to fill</strong> sheet has an example for every column.</p>
+  <details><summary class="fw-semibold">Columns in the format</summary><div class="table-responsive mt-2"><table class="table border"><thead><tr><th>Column</th><th>Needed</th><th>What to write</th></tr></thead><tbody>{% for key, heading, needed, width, note in columns %}<tr><td class="fw-semibold">{{ heading }}</td><td>{{ needed|yesno:"Yes,Optional" }}</td><td>{{ note }}</td></tr>{% endfor %}</tbody></table></div></details></div></section>
+<section class="sheet" id="upload" data-url="{% url 'people_import_check' kind %}{% if institutes %}?institute={{ institute.pk }}{% endif %}"><div class="sheet-head"><h2>2. Upload the filled file</h2></div><div class="sheet-body">
+  <label class="drop drop-big" id="drop"><i class="fa-solid fa-file-excel" aria-hidden="true"></i><span id="file-name"><strong>Choose the Excel file</strong> or drop it here</span><input class="visually-hidden" type="file" id="file" accept=".xlsx"></label>
+  <div class="mt-3"><label class="form-label" for="password">Password for rows where the column is empty</label><input class="form-control" id="password" autocomplete="off" maxlength="128" style="max-width:22rem"><div class="form-text">At least 6 characters. Everyone must choose their own password at the first sign-in.</div></div>
+  <div class="form-check mt-3"><input class="form-check-input" type="checkbox" id="update"><label class="form-check-label" for="update">Update people who are already on record<span class="form-text d-block">Matched by {% if kind == "students" %}university roll number{% else %}email or mobile number{% endif %}. Their passwords are not changed.</span></label></div>
+  <div id="problem" class="notice notice-error mt-3 mb-0" role="alert" hidden><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><div></div></div></div></section>
+<section class="sheet" id="result" hidden><div class="sheet-head"><h2>3. Check and add</h2><button class="btn btn-primary" type="button" id="save"></button></div>
+  <div class="sheet-body" id="summary" role="status"></div>
+  <div class="table-responsive border-top" style="max-height:560px"><table class="table"><thead><tr><th>Row</th><th>Name</th><th>{% if kind == "students" %}Email{% else %}Email or mobile{% endif %}</th><th>University roll</th><th>Department</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if institute %}<script src="{% static 'js/import.js' %}"></script>{% endif %}{% endblock %}

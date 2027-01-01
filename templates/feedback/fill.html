@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}{{ object.title }}{% endblock %}
+{% block content %}<div data-no-tour hidden></div>
+<div id="page">
+<a class="back" href="{% url ns|add:':home' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ feature.name }}</a>
+<noscript><div class="notice notice-error"><div>Turn on JavaScript in your browser to answer this form.</div></div></noscript>
+<div class="sheet fill{% if site.part_b %} printed{% endif %}">
+  {% if site.part_b %}<div class="paper-head">{% include "feedback/_paper_head.html" %}</div><h2 class="paper-title">{{ object.title }}</h2><p class="paper-last">Last date: {{ object.closes_on|date:"d M Y" }}</p>
+  <div class="identity" id="identity" hidden><span id="identity-text"></span><button type="button" class="btn btn-link p-0" id="identity-change">Change</button></div>
+  {% include "feedback/_paper_parts.html" with hide_last=True %}
+  {% else %}  <div class="form-heading"><h2>{{ org.name }}</h2><p class="fw-semibold">{{ object.title }}</p><p>For the academic year {{ object.academic_year }}</p></div>
+  <div class="form-profile"><dl class="details">{% for label, value in details %}{% if value %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endif %}{% endfor %}<div><dt>Last date</dt><dd>{{ object.closes_on|date:"d M Y" }}</dd></div></dl></div>
+  <div class="identity" id="identity" hidden><span id="identity-text"></span><button type="button" class="btn btn-link p-0" id="identity-change">Change</button></div>
+  <div class="form-profile" id="person" hidden><dl class="details">{% for label, value in person %}{% if value %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endif %}{% endfor %}</dl></div>{% endif %}
+  {% if object.instructions %}<div class="px-4 py-3 border-bottom pre">{{ object.instructions }}</div>{% endif %}
+  <form id="form" novalidate></form>
+</div>
+<div class="sheet sheet-body d-flex flex-wrap align-items-center gap-3"><div style="flex:1 1 220px"><strong class="num" id="percent"></strong><div class="meter mt-1"><i class="m-completed" id="percent-bar" style="width:0"></i></div></div><button type="button" class="btn btn-primary btn-lg" id="review">{% if changing %}Save changes{% else %}Submit feedback{% endif %}</button><div class="w-100 text-danger fw-semibold" id="left" role="alert"></div></div>
+</div>
+<div id="done" tabindex="-1" hidden><section class="sheet" style="max-width:640px;margin:2rem auto"><div class="sheet-body text-center p-4"><i class="fa-solid fa-circle-check fs-1" style="color:var(--green)" aria-hidden="true"></i><h1 class="mt-3">Your feedback is submitted</h1><p class="mt-2">The portal keeps nothing that connects it to you. This code is the only way to read your answers again.</p><div class="receipt my-3" id="receipt-code"></div><p class="soft">Write it down or take a picture. It is shown only once.</p><button type="button" class="btn btn-line" data-copy="#receipt-code"><i class="fa-solid fa-copy" aria-hidden="true"></i>Copy code</button> <a class="btn btn-primary" href="{% url 'dashboard' %}">Continue</a></div></section></div>
+
+{% if object.allow_anonymous and not changing %}<div class="modal fade" id="who" tabindex="-1" aria-labelledby="who-title" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content"><div class="modal-header"><h2 id="who-title">You can submit this anonymously</h2></div><div class="modal-body"><p>Choose how you want to give this feedback. Both count the same.</p><div class="who-picks">
+  <button type="button" class="who-pick" data-who="anonymous"><i class="fa-solid fa-user-secret" aria-hidden="true"></i><b>Submit anonymously</b><span>Your name, roll number and contact are not stored with your answers. The institute sees only that you have answered.</span><span class="soft">You get a code to read your answers later. You cannot change them.</span></button>
+  <button type="button" class="who-pick" data-who="named"><i class="fa-solid fa-user" aria-hidden="true"></i><b>Submit with my name</b><span>The Head of Institute and head of department see your name with your answers.{% if ns == "teaching_feedback" or ns == "course_exit_feedback" %} The faculty member of the course does not.{% endif %}</span><span class="soft">You can read them any time and change them until {{ object.closes_on|date:"d M Y" }}.</span></button>
+</div></div><div class="modal-footer justify-content-start"><a href="{% url ns|add:':home' %}">Not now, go back</a></div></div></div></div>{% endif %}
+<div class="modal fade" id="send" tabindex="-1" aria-labelledby="send-title" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h2 id="send-title">{% if changing %}Save your changes?{% else %}Submit your feedback?{% endif %}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body"><p class="mb-0" id="send-text"></p><div class="notice notice-error mt-3 mb-0" id="send-problem" role="alert" hidden><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><div></div></div></div><div class="modal-footer"><button type="button" class="btn btn-line" data-bs-dismiss="modal">Keep editing</button><button type="button" class="btn btn-primary" id="send-now">{% if changing %}Save changes{% else %}Submit feedback{% endif %}</button></div></div></div></div>
+{{ data|json_script:"form-data" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/form-fields.js' %}"></script><script src="{% static 'js/feedback-fill.js' %}"></script>{% endblock %}

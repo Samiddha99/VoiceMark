@@ -1,0 +1,8 @@
+{% extends "gate.html" %}{% load portal %}
+{% block title %}Reset password{% endblock %}
+{% block content %}
+<h2 class="mb-2">Reset your password</h2>
+<p class="soft">Enter the email you sign in with. A link to choose a new password is sent to it. Your administrator can also reset it for you.</p>
+<form method="post" class="row g-3" novalidate>{% csrf_token %}{% field form.email "col-12" %}
+  <div class="col-12"><button class="btn btn-primary">Send link</button> <a class="btn btn-line" href="{% url 'login' %}">Back to sign in</a></div></form>
+{% endblock %}

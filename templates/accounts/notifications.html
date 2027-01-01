@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load humanize %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Notifications</h1>{% if unread_count %}<form method="post" class="actions">{% csrf_token %}<button class="btn btn-line"><i class="fa-solid fa-check-double" aria-hidden="true"></i>Mark all as read</button></form>{% endif %}</div>
+<section class="sheet" id="alerts-box" hidden><div class="sheet-head"><h2>Alerts in this browser</h2></div><div class="sheet-body d-flex flex-wrap align-items-center justify-content-between gap-3">
+  <p class="mb-0 measure" data-state="off">Off. Turn them on, and your browser shows every new notification, even when the portal is closed. Do this only on your own computer or phone.</p>
+  <p class="mb-0 measure" data-state="on">On. New notifications appear here even when the portal is closed. They stop when you sign out.</p>
+  <p class="mb-0 measure" data-state="open">On, while the portal is open in a tab. The alert service of this browser cannot be reached now, so nothing comes while the portal is closed.</p>
+  <p class="mb-0 measure" data-state="blocked">Blocked in this browser. Click the icon beside the address of the portal, allow notifications, and reload the page.</p>
+  <p class="mb-0 measure" data-state="insecure">Browsers allow alerts only at an address that starts with https, or on the computer that runs the portal. Until then, new notifications appear on the page while the portal is open.</p>
+  <p class="mb-0 measure" data-state="none">This browser cannot show alerts. New notifications appear on the page while the portal is open.</p>
+  <div class="d-flex flex-wrap gap-2"><button type="button" class="btn btn-primary" data-alerts="on" data-state="off">Turn on alerts</button><button type="button" class="btn btn-line" data-alerts="test" data-state="on open">Show a test alert</button><button type="button" class="btn btn-line" data-alerts="off" data-state="on open">Turn off</button></div></div></section>
+<section class="sheet">{% if page.object_list %}<ul class="log">{% for n in page %}<li{% if not n.is_read %} class="unread"{% endif %}><i class="fa-solid fa-{{ n.icon }}" aria-hidden="true"></i><div><a href="{% url 'open_notification' n.pk %}">{{ n.title }}</a>{% if n.body %}<div>{{ n.body }}</div>{% endif %}<small>{{ n.created_at|naturaltime }}</small></div></li>{% endfor %}</ul>{% include "partials/pages.html" %}
+{% else %}<div class="blank"><i class="fa-regular fa-bell big" aria-hidden="true"></i><h2>No notifications yet</h2><p>You are told here when a form is published, returned or completed.</p></div>{% endif %}</section>
+{% endblock %}

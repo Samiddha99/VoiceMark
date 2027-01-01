@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load portal %}
+{% block title %}{% if cycle %}Settings {{ cycle.academic_year }}{% else %}New appraisal{% endif %}{% endblock %}
+{% block content %}
+<a class="back" href="{% if cycle %}{% url 'cycle' cycle.pk %}{% else %}{% url 'cycles' %}{% endif %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {% if cycle %}Appraisal {{ cycle.academic_year }}{% else %}Appraisals{% endif %}</a>
+<div class="page-head"><h1>{% if cycle %}Institutes, dates and settings{% else %}New appraisal{% endif %}</h1></div>
+<section class="sheet"><form method="post" class="sheet-body row g-3" novalidate>{% csrf_token %}
+  <fieldset class="col-12"><legend class="form-label fs-6 mb-1">Institutes <span class="req" aria-hidden="true">*</span></legend>
+    <p class="form-text mt-0">Only the faculty of the chosen institutes get this form.</p>
+    <div class="tick-list" data-all-of="institutes">{% if form.fields.institutes.queryset|length > 1 %}<label class="tick tick-all"><input class="form-check-input" type="checkbox" data-all><span>All institutes</span></label>{% endif %}
+      {% for box in form.institutes %}<label class="tick" for="{{ box.id_for_label }}">{{ box.tag }}<span>{{ box.choice_label }}</span></label>{% endfor %}</div>
+    {% for e in form.institutes.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}</fieldset>
+  {% field form.academic_year "col-md-4" %}{% field form.opens_on "col-md-4" %}{% field form.closes_on "col-md-4" %}
+  {% field form.title "col-md-8" %}{% if form.start_from %}{% field form.start_from "col-md-4" %}{% endif %}
+  {% field form.instructions "col-12" %}{% field form.allow_late "col-12" %}{% field form.share_remarks "col-12" %}
+  <div class="col-12"><button class="btn btn-primary">{% if cycle %}Save settings{% else %}Create and check the form{% endif %}</button></div></form></section>
+{% endblock %}

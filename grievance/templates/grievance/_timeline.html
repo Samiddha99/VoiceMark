@@ -1,0 +1,6 @@
+<section class="sheet"><div class="sheet-head"><h2>Timeline</h2>{% include "grievance/_status.html" %}</div>
+<ol class="track">{% for s in steps %}<li class="track-{{ s.event.kind }}{% if s.private %} track-private{% endif %}"><i class="fa-solid fa-{{ s.icon }} track-mark" aria-hidden="true"></i>
+<div class="track-head"><strong>{{ s.title }}</strong><time>{{ s.event.when }}</time></div>
+<div class="soft">{{ s.by }}{% if s.office %}, {{ s.office }}{% endif %}{% if s.priority %} <span class="priority priority-{{ s.event.priority }}">{{ s.priority }}</span>{% endif %}</div>
+{% if s.private %}<div class="small soft"><i class="fa-solid fa-eye-slash" aria-hidden="true"></i> Not shown to the person who submitted it</div>{% endif %}
+{% if s.remark %}<div class="track-remark pre">{{ s.remark }}</div>{% endif %}{% include "grievance/_files.html" with items=s.files %}</li>{% endfor %}</ol></section>

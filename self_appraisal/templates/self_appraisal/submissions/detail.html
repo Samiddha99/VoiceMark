@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% load portal static humanize %}
+{% block title %}{{ profile.name }}, {{ cycle.academic_year }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-1 no-print">
+  <a class="back" href="{% if own %}{% url 'my_forms' %}{% elif user.is_admin and not user.is_officer %}{% url 'cycle' cycle.pk %}{% else %}{% url 'reviews' %}?cycle={{ cycle.pk }}{% endif %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {% if own %}My appraisals{% elif user.is_admin and not user.is_officer %}Appraisal {{ cycle.academic_year }}{% else %}Forms to review{% endif %}</a>
+  {% if neighbours.of > 1 %}<div class="d-flex gap-3 align-items-baseline"><span class="soft num">{{ neighbours.position }} of {{ neighbours.of }}</span>{% if neighbours.previous %}<a href="{% url 'submission' neighbours.previous %}">Previous</a>{% endif %}{% if neighbours.next %}<a href="{% url 'submission' neighbours.next %}">Next</a>{% endif %}</div>{% endif %}
+</div>
+<div class="page-head"><div class="d-flex gap-3 align-items-center">{% avatar submission.user "lg" %}<div><h1>{{ profile.name }}</h1><p>{{ profile.designation }}, {{ profile.department }}</p><p>Self-appraisal {{ cycle.academic_year }} {% status submission.status %}{% if submission.is_late %} <span class="tag tag-late">Late</span>{% endif %}</p></div></div>
+  <div class="actions">
+    {% if other_years %}<div class="dropdown"><button class="btn btn-line dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Other years</button><ul class="dropdown-menu dropdown-menu-end">{% for s in other_years %}<li><a class="dropdown-item" href="{{ s.get_absolute_url }}">{{ s.cycle.academic_year }}</a></li>{% endfor %}</ul></div>{% endif %}
+    {% if own and submission.can_recall %}<form method="post" action="{% url 'my_recall' cycle.pk %}" data-confirm="Take the form back to edit it?" data-text="It counts as not submitted until you submit it again, before {{ cycle.closes_on|date:'d M Y' }}." data-yes="Take back">{% csrf_token %}<button class="btn btn-line"><i class="fa-solid fa-pen" aria-hidden="true"></i>Take back and edit</button></form>{% endif %}
+    {% if not own and submission.status == "submitted" and cycle.is_published %}<button class="btn btn-line" type="button" data-bs-toggle="modal" data-bs-target="#return"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>Return for correction</button>{% endif %}
+    {% if user.is_admin and submission.status == "submitted" %}<form method="post" action="{% url 'submission_complete' submission.pk %}" data-confirm="Mark as completed?" data-text="Use this when no more remarks are expected. The faculty member is notified." data-yes="Mark as completed">{% csrf_token %}<button class="btn btn-line"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>Mark as completed</button></form>{% endif %}
+    {% if user.is_admin and submission.status == "completed" %}<form method="post" action="{% url 'submission_reopen' submission.pk %}">{% csrf_token %}<button class="btn btn-line"><i class="fa-solid fa-lock-open" aria-hidden="true"></i>Reopen review</button></form>{% endif %}
+    <a class="btn btn-primary" href="{% url 'submission_pdf' submission.pk %}"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i>Download PDF</a>
+  </div></div>
+<ol class="movement" aria-label="Who has signed this form">
+  <li class="signed"><div class="line"><span>{{ profile.name }}</span></div><strong>Faculty member</strong><small>Submitted {{ submission.submitted_at|date:"d M Y, h:i A" }}</small></li>
+  {% for s in stages %}{% if s.enabled %}<li{% if s.done %} class="signed"{% endif %}><div class="line"><span>{% if s.done %}{% if s.review %}{{ s.review.signed_name }}{% else %}Signed{% endif %}{% endif %}</span></div><strong>{{ s.short }}</strong><small>{% if s.done and s.review %}{{ s.review.signed_on|date:"d M Y" }}{% elif s.done %}Done{% elif s.stale %}Needs a fresh look after correction{% else %}Not signed yet{% endif %}</small></li>{% endif %}{% endfor %}
+</ol>
+
+<section class="sheet no-print" id="report" hidden><div class="sheet-head"><h2>Figures</h2><span class="soft" id="figures-note"></span></div>
+  <div class="row g-0"><div class="col-lg-5 border-end"><div class="chart-list" id="metric-list"></div></div>
+  <div class="col-lg-7"><div class="sheet-body"><div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h3 id="metric-title"></h3><div class="btn-group toggle" role="group" aria-label="View"><button type="button" class="btn btn-line active" data-view="chart" data-for="metric">Chart</button><button type="button" class="btn btn-line" data-view="table" data-for="metric">Table</button></div></div><div id="metric-chart"></div></div></div></div></section>
+<div class="row g-4 mb-4 no-print" id="more-charts" hidden></div>
+
+<section class="sheet" id="form"><div class="form-heading"><h2>{{ submission.user.belongs_to.name }}</h2><p>{{ submission.user.belongs_to.address }}, {{ submission.user.belongs_to.place }}</p><p class="mt-2 fw-semibold">{{ cycle.title }}</p><p>For the academic year {{ cycle.academic_year }}</p></div>
+  {% include "partials/form_profile.html" %}
+  {% include "partials/answers.html" %}</section>
+
+{% if remarks or not own %}<section class="sheet" id="remarks"><div class="sheet-head"><h2>Recommendations and decision</h2></div>
+{% for s in stages %}<div class="stage"><h3>{{ s.label }}</h3>
+  {% if s.review %}<div class="remark"><div class="pre">{{ s.review.remark }}</div><footer>{{ s.review.signed_name }}, {{ s.review.signed_on|date:"d M Y" }}{% if s.review.on_behalf %} <span class="soft fw-normal">(entered by {{ s.review.recorded_by.full_name|default:"the administrator" }})</span>{% endif %}</footer></div>{% if s.stale %}<p class="soft mt-2 mb-0">Written before the form was corrected and submitted again.</p>{% endif %}
+  {% elif not s.can_sign %}<p class="soft mb-0">Not written yet.</p>{% endif %}
+  {% if s.can_sign %}<details class="mt-2"{% if not s.done and not s.on_paper %} open{% endif %}><summary class="fw-semibold">{% if s.review %}Change the remark{% elif s.on_paper %}Enter a remark received on paper{% else %}Write your remark{% endif %}</summary>
+    <form method="post" action="{% url 'submission_review' submission.pk %}" class="row g-3 mt-0">{% csrf_token %}<input type="hidden" name="stage" value="{{ s.key }}">
+      <div class="col-12"><label class="visually-hidden" for="r-{{ s.key }}">{{ s.label }}</label><textarea class="form-control" id="r-{{ s.key }}" name="remark" rows="4" maxlength="5000" required>{{ s.review.remark }}</textarea></div>
+      {% if s.on_paper %}<div class="col-md-5"><label class="form-label" for="n-{{ s.key }}">Name of the {{ s.short|lower }}</label><input class="form-control" id="n-{{ s.key }}" name="signed_name" value="{{ s.review.signed_name }}" maxlength="150" required></div><div class="col-md-4"><label class="form-label" for="d-{{ s.key }}">Date signed</label><input class="form-control" type="date" id="d-{{ s.key }}" name="signed_on" max="{{ today|date:'Y-m-d' }}" value="{% if s.review %}{{ s.review.signed_on|date:'Y-m-d' }}{% else %}{{ today|date:'Y-m-d' }}{% endif %}" required></div>{% endif %}
+      <div class="col-12"><button class="btn btn-stamp"><i class="fa-solid fa-signature" aria-hidden="true"></i>{% if s.on_paper %}Save remark{% else %}Sign and save{% endif %}</button></div></form></details>{% endif %}</div>{% empty %}<div class="stage soft">No reviewers are set for this year.</div>{% endfor %}</section>{% endif %}
+
+{% if not own %}<div class="modal fade" id="return" tabindex="-1" aria-labelledby="return-title" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><form class="modal-content" method="post" action="{% url 'submission_return' submission.pk %}">{% csrf_token %}<div class="modal-header"><h2 id="return-title">Return for correction</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body"><label class="form-label" for="reason">What needs to be corrected?</label><textarea class="form-control" id="reason" name="reason" rows="4" maxlength="2000" required></textarea><div class="form-text">{{ profile.name }} sees this message and can edit the form again, even after the last date. You can read the form again once it is resubmitted.</div></div><div class="modal-footer"><button type="button" class="btn btn-line" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary">Return form</button></div></form></div></div>{% endif %}
+{{ data|json_script:"report-data" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'vendor/chartjs/chart.min.js' %}"></script><script src="{% static 'js/charts.js' %}"></script><script src="{% static 'js/report-person.js' %}"></script>{% endblock %}
