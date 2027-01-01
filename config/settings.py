@@ -135,7 +135,7 @@ if DEPLOY:
 
     DATABASES = {
         "default": {
-            "ENGINE": "postgresql",
+            "ENGINE": "django.db.backends.postgresql",
             "NAME": env("PGSQL_DATABASE_NAME"),
             "USER": env("PGSQL_DATABASE_USERNAME"),
             "PASSWORD": env("PGSQL_DATABASE_PASSWORD"),

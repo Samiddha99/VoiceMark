@@ -3,6 +3,7 @@ Django>=5.2,<6.0
 # mongoengine>=0.29.3
 openpyxl>=3.1
 python-dotenv>=1.2.5
+psycopg-binary==3.3.11
 reportlab>=4.4
 uharfbuzz>=0.45
 Pillow>=10.3
