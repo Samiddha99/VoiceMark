@@ -34,7 +34,7 @@ def register_feedback(models):
             return False  # forms are made in the portal, which also fills in the questions
 
     @admin.register(models.Participation)
-    class ParticipationAdmin(ReadOnlyAdmin):
+    class ParticipationAdmin(EditableDates, admin.ModelAdmin):
         """Who has answered. It does not say which response is whose."""
 
         list_display = ["user", "form", "submitted"]
@@ -44,7 +44,7 @@ def register_feedback(models):
         fields = ["user", "form", "target", "submitted"]
 
     @admin.register(models.Response)
-    class ResponseAdmin(ReadOnlyAdmin):
+    class ResponseAdmin(EditableDates, admin.ModelAdmin):
         list_display = ["form", "is_anonymous", "department", "submitted_on"]
         list_filter = ["is_anonymous", "form__academic_year", "department"]
         list_select_related = ["form", "department"]
