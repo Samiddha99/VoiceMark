@@ -185,10 +185,19 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 
+DROPBOX_PERMANENT_LINK = False
+OVERWRITE_FILE = True
+CLOUD_STORAGE_CREATE_NEW_IF_SAME_CONTENT = True
+DROPBOX_OAUTH2_ACCESS_TOKEN = env('DROPBOX_OAUTH2_ACCESS_TOKEN')
+DROPBOX_OAUTH2_REFRESH_TOKEN = env('DROPBOX_OAUTH2_REFRESH_TOKEN')
+DROPBOX_APP_KEY = env('DROPBOX_APP_KEY')
+DROPBOX_APP_SECRET = env('DROPBOX_APP_SECRET')
+DROPBOX_ROOT_PATH = "/Apps/VoiceMark/Media"
+
 STORAGES = {
     "default": {
-        "BACKEND": "django.core.files.storage.FileSystemStorage",
-        # "BACKEND": "cloud_storages.backends.dropbox.DropBoxStorage",
+        # "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "BACKEND": "cloud_storages.backends.dropbox.DropBoxStorage",
         # "BACKEND": "storages.backends.s3boto3.S3Boto3Storage",
     },
     "staticfiles": {
