@@ -12,3 +12,4 @@ waitress>=3.0
 pywebpush>=2.0
 gunicorn
 uvicorn
+whitenoise==6.12.0
